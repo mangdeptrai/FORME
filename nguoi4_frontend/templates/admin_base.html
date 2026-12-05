@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-layout">
+ <aside class="sidebar">
+  <div class="side-title">Không gian quản trị</div>
+  <a href="{{ url_for('admin_users') }}" class="{% if request.endpoint in ('admin_users',) %}selected{% endif %}">{{ icon('users', 18) }}Người dùng</a>
+  <a href="{{ url_for('admin_products') }}" class="{% if request.endpoint=='admin_products' %}selected{% endif %}">{{ icon('box', 18) }}Sản phẩm</a>
+  <a href="{{ url_for('admin_prices') }}" class="{% if request.endpoint=='admin_prices' %}selected{% endif %}">{{ icon('tag', 18) }}Bảng giá sỉ</a>
+  <a href="{{ url_for('admin_tiers') }}" class="{% if request.endpoint=='admin_tiers' %}selected{% endif %}">{{ icon('star', 18) }}Chính sách hạng</a>
+  <div class="side-bottom"><a href="{{ url_for('products') }}">{{ icon('globe', 18) }}Xem website</a></div>
+ </aside>
+ <main class="admin-main">{% block admin_content %}{% endblock %}</main>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "admin_base.html" %}{% block title %}Chính sách hạng khách hàng{% endblock %}
+{% block admin_content %}
+<div class="admin-heading"><div><p class="eyebrow">Quản trị / Chính sách khách hàng</p><h1>Chính sách hạng khách hàng</h1><p class="muted">Thiết lập chiết khấu, hạn mức công nợ và thời hạn nợ theo hạng.</p></div></div>
+<div class="tier-grid">{% for t in tiers %}<div class="tier-card"><div class="tier-symbol">{{ icon('star', 22) }}</div><h2>{{ t.name }}</h2><div class="tier-discount">{{ t.discount }}% <small>chiết khấu</small></div><p>Hạn mức: <b>{{ money(t.limit) }}</b></p><p>Thời hạn nợ: <b>{{ t.days }} ngày</b></p><p>Doanh số xét hạng: <b>{{ money(t.threshold) }}</b></p>
+ <div class="action-box"><button type="button" class="act" data-open="dlg-tier-{{ loop.index }}">{{ icon('edit') }}Sửa chính sách</button></div></div>{% endfor %}</div>
+<div class="notice"><b>Quy tắc xét hạng:</b> Đồng 0%, Bạc 3%, Vàng 5%. Ngày 1 hằng tháng hệ thống xét lại hạng theo doanh thu thuần 12 tháng gần nhất, điều kiện nợ quá hạn và lịch sử trả nợ.</div>
+{% for t in tiers %}
+<dialog class="modal" id="dlg-tier-{{ loop.index }}"><form method="post">
+ <input type="hidden" name="name" value="{{ t.name }}">
+ <div class="modal-head"><h3>Sửa chính sách hạng {{ t.name }}</h3><button type="button" class="modal-x" data-close aria-label="Đóng">{{ icon('x', 18) }}</button></div>
+ <div class="modal-body"><div class="form-grid">
+  <div class="field"><label>Chiết khấu (%)</label><input name="discount" type="number" step="0.1" min="0" max="100" required value="{{ t.discount }}"></div>
+  <div class="field"><label>Thời hạn nợ (ngày)</label><input name="days" type="number" min="0" required value="{{ t.days }}"></div>
+  <div class="field"><label>Hạn mức công nợ (đ)</label><input name="limit" type="text" inputmode="numeric" required value="{{ t.limit }}"></div>
+  <div class="field"><label>Doanh số xét hạng (đ)</label><input name="threshold" type="text" inputmode="numeric" required value="{{ t.threshold }}"></div>
+ </div></div>
+ <div class="modal-foot"><button type="button" class="btn btn-outline" data-close>Hủy</button><button class="btn btn-primary">Lưu chính sách</button></div>
+</form></dialog>
+{% endfor %}
+{% endblock %}

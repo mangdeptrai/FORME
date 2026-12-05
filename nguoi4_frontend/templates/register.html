@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Đăng ký tài khoản{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="auth-card register-card">
+ <div class="auth-logo">3</div><p class="eyebrow">NHÓM 3 Wholesale</p><h1>Tạo tài khoản mới</h1>
+ <p class="muted">Đăng ký tài khoản khách hàng để bắt đầu nhập hàng sỉ.</p>
+ <form method="post" class="form-stack">
+  <label>Họ và tên / Tên đại lý</label><input name="name" required placeholder="Nhập họ và tên hoặc tên đại lý">
+  <label>Email</label><input type="email" name="email" required placeholder="name@example.com">
+  <label>Số điện thoại</label><input type="tel" name="phone" required placeholder="Nhập số điện thoại">
+  <label>Mật khẩu</label><input type="password" name="password" minlength="6" required placeholder="Tối thiểu 6 ký tự">
+  <label>Xác nhận mật khẩu</label><input type="password" name="confirm_password" minlength="6" required placeholder="Nhập lại mật khẩu">
+  <button class="btn btn-primary full" type="submit" style="margin-top:8px">Tạo tài khoản</button>
+ </form>
+ <div class="auth-switch">Đã có tài khoản? <a href="{{ url_for('login') }}">Đăng nhập</a></div>
+</div></div>
+{% endblock %}

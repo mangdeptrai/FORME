@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Tài khoản của tôi{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">Tài khoản</p><h1>Thông tin cá nhân</h1><p class="muted">Quản lý thông tin liên hệ, địa chỉ nhận hàng và mật khẩu của bạn.</p></div></div>
+<div class="account-head">
+ <div class="avatar">{{ (p.name or 'A')[:1]|upper }}</div>
+ <div><h2>{{ p.name }}</h2><p>{{ p.email or 'Chưa cập nhật email' }}</p></div>
+ <div class="account-meta"><span>{{ p.role }}</span>{% if p.id != '—' %}<span>Mã: {{ p.id }}</span>{% endif %}{% if p.role == 'Khách hàng' %}<span>Hạng {{ tier.name }}</span>{% endif %}</div>
+</div>
+<div class="account-grid">
+ <form method="post" class="panel">
+  <h3>Thông tin cá nhân</h3>
+  <div class="form-grid">
+   <div class="field"><label>Họ và tên</label><input name="name" required value="{{ p.name }}"></div>
+   <div class="field"><label>Số điện thoại</label><input name="phone" type="tel" required value="{{ p.phone }}" placeholder="Nhập số điện thoại"></div>
+   <div class="field full-row"><label>Email</label><input name="email" type="email" required value="{{ p.email }}" placeholder="name@example.com"></div>
+   {% if p.role == 'Khách hàng' %}
+   <div class="field full-row"><label>Tên cửa hàng / đại lý</label><input name="shop" value="{{ p.shop }}" placeholder="Không bắt buộc"></div>
+   <div class="field full-row"><label>Địa chỉ nhận hàng mặc định</label><textarea name="address" rows="3" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">{{ p.address }}</textarea></div>
+   {% endif %}
+  </div>
+  <div class="form-actions"><button class="btn btn-primary">Lưu thay đổi</button></div>
+ </form>
+ <form method="post" action="{{ url_for('change_password') }}" class="panel form-stack">
+  <h3>Đổi mật khẩu</h3>
+  <label>Mật khẩu hiện tại</label><input type="password" name="current_password" required placeholder="Nhập mật khẩu hiện tại">
+  <label>Mật khẩu mới</label><input type="password" name="new_password" minlength="6" required placeholder="Tối thiểu 6 ký tự">
+  <label>Xác nhận mật khẩu mới</label><input type="password" name="confirm_password" minlength="6" required placeholder="Nhập lại mật khẩu mới">
+  <button class="btn btn-outline" style="margin-top:10px">Đổi mật khẩu</button>
+ </form>
+</div>
+{% endblock %}

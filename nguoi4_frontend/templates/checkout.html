@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Xác nhận đặt hàng{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('cart_page') }}">Giỏ hàng</a> / Xác nhận đặt hàng</div>
+<div class="section-head"><div><p class="eyebrow">Hoàn tất đơn sỉ</p><h1>Thông tin đặt hàng</h1><p class="muted">Kiểm tra thông tin nhận hàng và phương thức thanh toán trước khi gửi đơn.</p></div></div>
+<form method="post" class="two-col">
+ <div class="panel form-stack">
+  <h3>1. Thông tin người nhận</h3>
+  <label>Họ và tên người nhận</label><input name="receiver_name" value="{{ p.name }}" required placeholder="Nhập họ tên người nhận">
+  <label>Số điện thoại</label><input name="receiver_phone" type="tel" value="{{ p.phone }}" required placeholder="Nhập số điện thoại">
+  <label>Địa chỉ giao hàng</label><textarea name="shipping_address" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">{{ p.address }}</textarea>
+  <label>Ghi chú đơn hàng <span class="muted">(không bắt buộc)</span></label><textarea name="note" placeholder="Ghi chú cho người bán..."></textarea>
+  <h3>2. Hình thức thanh toán</h3>
+  <label class="radio-line"><input type="radio" name="payment" value="TRUOC" checked> Trả trước qua cổng thanh toán</label>
+  <label class="radio-line"><input type="radio" name="payment" value="CONG_NO" disabled> Mua chịu (công nợ)</label>
+  <p class="hint">Mua chịu chỉ áp dụng khi khách không có nợ quá hạn và tổng dư nợ không vượt hạn mức theo hạng.</p>
+ </div>
+ <aside class="panel summary">
+  <h3>Tóm tắt đơn hàng</h3>
+  <div class="summary-line"><span>Tổng tiền hàng</span><b>{{ money(total) }}</b></div>
+  <div class="summary-line"><span>Chiết khấu hạng</span><span>Theo hạng khách hàng</span></div>
+  <div class="summary-line"><span>Phí vận chuyển</span><span>Theo chính sách vận chuyển</span></div>
+  <hr><div class="summary-line total"><span>Tạm tính</span><b>{{ money(total) }}</b></div>
+  <button class="btn btn-primary full" type="submit">Xác nhận gửi đơn hàng</button>
+  <a class="btn btn-outline full" href="{{ url_for('cart_page') }}" style="margin-top:9px">Quay lại giỏ hàng</a>
+ </aside>
+</form>
+{% endblock %}

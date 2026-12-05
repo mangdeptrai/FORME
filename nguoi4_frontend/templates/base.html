@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D2B57">
+<title>{% block title %}NHÓM 3 Wholesale{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('products') }}"><span class="brand-mark">3</span><span>NHÓM 3<span class="brand-sub">Wholesale Fashion</span></span></a>
+  <nav class="topnav" aria-label="Điều hướng chính">
+    <a href="{{ url_for('products') }}" class="{% if request.endpoint in ('products','product_detail') %}active{% endif %}">Sản phẩm</a>
+    {% if session.get('role') != 'Quản trị viên' %}
+    <a href="{{ url_for('orders') }}" class="{% if request.endpoint in ('orders','order_detail') %}active{% endif %}">Đơn hàng</a>
+    <a href="{{ url_for('cart_page') }}" class="{% if request.endpoint in ('cart_page','checkout','payment') %}active{% endif %}">Giỏ hàng <span class="count">{{ cart_count }}</span></a>
+    {% endif %}
+  </nav>
+  <div class="top-actions">
+    {% if session.get('role') == 'Quản trị viên' %}
+      <a class="role-chip admin-shortcut" href="{{ url_for('admin_users') }}">Trang quản trị</a>
+    {% elif session.get('user') %}
+      {% endif %}
+    {% if session.get('user') %}<a class="user-name {% if request.endpoint=='account' %}active{% endif %}" href="{{ url_for('account') }}">{{ icon('user', 16) }}{{ session.get('user') }}</a>{% endif %}
+    {% if session.get('user') %}<a class="btn btn-outline btn-sm" href="{{ url_for('logout') }}">Đăng xuất</a>{% else %}<a class="btn btn-primary btn-sm" href="{{ url_for('login') }}">Đăng nhập</a><a class="btn btn-register btn-sm" href="{{ url_for('register') }}">Đăng ký</a>{% endif %}
+  </div>
+</header>
+<div class="page-shell">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}<div class="flash-wrap" id="toast-area" role="status" aria-live="polite">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+</div>
+<footer>© 2026 NHÓM 3 Wholesale — Nguồn hàng thời trang bán sỉ</footer>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  /* Thông báo tự ẩn */
+  const toastArea = document.getElementById("toast-area");
+  if (toastArea) {
+    setTimeout(() => { toastArea.classList.add("toast-hide"); setTimeout(() => toastArea.remove(), 450); }, 3200);
+  }
+
+  /* Hộp thoại thêm / sửa */
+  document.querySelectorAll("[data-open]").forEach(btn => btn.addEventListener("click", () => {
+    const dlg = document.getElementById(btn.dataset.open);
+    if (dlg && dlg.showModal) { dlg.showModal(); refreshTiers(dlg); }
+  }));
+  document.querySelectorAll("dialog.modal").forEach(dlg => {
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    dlg.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => dlg.close()));
+  });
+
+  /* Xác nhận trước khi xóa */
+  document.querySelectorAll("form[data-confirm]").forEach(f => f.addEventListener("submit", e => {
+    if (!confirm(f.dataset.confirm)) e.preventDefault();
+  }));
+
+  /* Bảng giá sỉ: thêm / bớt bậc giá */
+  function refreshTiers(dlg) {
+    const moq = dlg.querySelector("[name=moq]");
+    const rows = dlg.querySelectorAll(".tier-row");
+    if (!moq || !rows.length) return;
+    rows.forEach((row, i) => {
+      const from = row.querySelector("[name=from]");
+      if (i === 0) { from.value = moq.value; from.readOnly = true; }
+      const next = rows[i + 1] ? parseInt(rows[i + 1].querySelector("[name=from]").value, 10) : NaN;
+      row.querySelector(".to").textContent = rows[i + 1] ? (isNaN(next) ? "đến …" : "đến " + (next - 1)) : "trở lên";
+      row.querySelector("[data-remove]").disabled = rows.length === 1;
+    });
+  }
+  document.querySelectorAll("dialog.modal").forEach(dlg => {
+    const wrap = dlg.querySelector(".tier-rows");
+    if (!wrap) return;
+    dlg.addEventListener("input", () => refreshTiers(dlg));
+    dlg.querySelector("[data-add-tier]").addEventListener("click", () => {
+      const last = wrap.lastElementChild.cloneNode(true);
+      last.querySelectorAll("input").forEach(i => { i.value = ""; i.readOnly = false; });
+      wrap.appendChild(last); refreshTiers(dlg);
+    });
+    wrap.addEventListener("click", e => {
+      const b = e.target.closest("[data-remove]");
+      if (b && wrap.children.length > 1) { b.closest(".tier-row").remove(); refreshTiers(dlg); }
+    });
+  });
+});
+</script>
+</body></html>
