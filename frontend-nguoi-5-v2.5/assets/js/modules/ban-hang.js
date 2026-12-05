@@ -1,0 +1,6 @@
+/* Cấu hình màn hình theo phân hệ ban-hang */
+Object.assign(cfg, {
+exception:{t:'Đơn ngoại lệ',uc:'UC12 · NB-01',g:'sales',roles:['sales'],desc:'Xử lý đơn quá hạn giữ hàng hoặc thiếu hàng.',cols:['Mã đơn','Khách hàng','Tổng thanh toán','Lý do','Trạng thái'],rows:[['DH001','Cửa hàng B',10820000,'Quá hạn giữ hàng','Chờ xử lý'],['DH004','Shop An Nhiên',8500000,'Thiếu hàng','Chờ xử lý']],actions:['Giữ lại hàng','Hủy đơn']},
+shipping:{t:'Giao hàng',uc:'UC13',g:'sales',roles:['sales'],desc:'Tạo vận đơn, bàn giao và theo dõi trạng thái giao hàng.',cols:['Mã đơn','Khách hàng','Vận đơn','Số kiện','Trạng thái'],rows:[['DH002','Cửa hàng B','—',3,'Chờ tạo vận đơn'],['DH003','Shop Mộc','VD0003',2,'Chờ bàn giao'],['DH005','Shop An Nhiên','VD0005',1,'Đang giao']],actions:['Tạo vận đơn','Bàn giao']},
+returns:{t:'Yêu cầu hủy, trả, đổi',uc:'UC14',g:'sales',roles:['sales'],desc:'Xét duyệt yêu cầu hậu bán hàng và đóng phần thiếu.',cols:['Mã yêu cầu','Mã đơn','Loại yêu cầu','Số lượng','Trạng thái'],rows:[['YC001','DH006','Trả hàng',12,'Chờ duyệt'],['YC002','DH007','Đổi hàng',8,'Chờ duyệt'],['YC003','DH008','Trả hàng',5,'Chờ nhận hàng']],actions:['Duyệt','Từ chối','Đóng phần thiếu','Lập đề nghị hoàn']}
+});
