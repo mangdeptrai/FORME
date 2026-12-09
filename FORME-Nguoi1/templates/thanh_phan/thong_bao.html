@@ -1,0 +1,5 @@
+{% for thong_bao in messages %}
+<div class="notice {% if thong_bao.level == DEFAULT_MESSAGE_LEVELS.ERROR %}bad{% elif thong_bao.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}ok{% elif thong_bao.level == DEFAULT_MESSAGE_LEVELS.WARNING %}warn{% else %}info{% endif %}" role="{% if thong_bao.level == DEFAULT_MESSAGE_LEVELS.ERROR %}alert{% else %}status{% endif %}">{{ thong_bao }}</div>
+{% endfor %}
+{% if loi %}<div class="notice bad" role="alert">{{ loi }}</div>{% endif %}
+{% if thanh_cong %}<div class="notice ok" role="status">{{ thanh_cong }}</div>{% endif %}

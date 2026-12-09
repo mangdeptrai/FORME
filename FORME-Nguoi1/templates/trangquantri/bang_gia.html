@@ -1,0 +1,34 @@
+{% extends 'trangquantri/layout.html' %}
+{% load forme %}
+{% block noi_dung %}
+{% include 'trangquantri/quan_tri_tabs.html' %}
+<section class="panel"><h1>Bảng giá – {{ san_pham }}</h1>
+<h2>Phiên bản đang hiệu lực</h2>
+{% if phien_ban_hien_hanh %}
+<p>Ngày hiệu lực: {{ phien_ban_hien_hanh.ngay|date:'d/m/Y' }} · MOQ: {{ phien_ban_hien_hanh.moq }}</p>
+{% include 'trangquantri/bang_gia_cac_bac.html' with cac_bac=phien_ban_hien_hanh.cac_bac only %}
+{% else %}<p class="notice warn">Chưa có phiên bản bảng giá hiệu lực.</p>{% endif %}
+</section>
+<section class="panel"><h2>Tạo phiên bản bảng giá mới</h2>
+<p class="muted">MOQ và giá áp dụng cùng ngày. Không sửa phiên bản đã hiệu lực. Phiên bản mới cùng ngày tương lai thay thế phiên bản đã lên lịch ngày đó.</p>
+<form method="post">
+{% csrf_token %}{{ form.non_field_errors }}
+<div class="luoi-form">{% include 'thanh_phan/truong_form.html' with truong=form.moq only %}{% include 'thanh_phan/truong_form.html' with truong=form.ngay_hieu_luc only %}</div>
+{{ bo.management_form }}{{ bo.non_form_errors }}
+<div class="bang-cuon"><table><thead><tr><th>Số lượng từ</th><th>Đến (trống = vô hạn)</th><th>Đơn giá</th></tr></thead>
+<tbody>{% for row in bo %}<tr>
+<td>{{ row.non_field_errors }}{{ row.so_luong_tu }}{{ row.so_luong_tu.errors }}</td>
+<td>{{ row.so_luong_den }}{{ row.so_luong_den.errors }}</td>
+<td>{{ row.don_gia }}{{ row.don_gia.errors }}{% if row.canh_bao %}<p class="notice warn">{{ row.canh_bao }}</p>{% endif %}</td>
+</tr>{% endfor %}</tbody></table></div>
+{% if canh_bao %}<div class="notice warn" role="alert">{{ canh_bao }}</div>
+<div class="truong">{{ form.xac_nhan_gia_tang }}{{ form.xac_nhan_gia_tang.label_tag }}{{ form.xac_nhan_gia_tang.errors }}</div>{% endif %}
+<div class="hanh-dong"><button class="btn outline" type="submit" name="them_bac" value="1" formnovalidate>Thêm dòng bậc giá</button>
+<button class="btn" type="submit">{% if canh_bao %}Xác nhận và lưu phiên bản{% else %}Lưu phiên bản{% endif %}</button></div>
+</form></section>
+<section class="panel"><h2>Lịch sử phiên bản</h2>
+{% for version in cac_phien_ban %}<section class="dong-danh-muc">
+<h3>{{ version.ngay|date:'d/m/Y' }} · MOQ {{ version.moq }}{% if version.da_len_lich %} · Đã lên lịch{% elif version.hien_hanh %} · Đang hiệu lực{% else %} · Lịch sử{% endif %}</h3>
+{% include 'trangquantri/bang_gia_cac_bac.html' with cac_bac=version.cac_bac only %}
+</section>{% empty %}<p>Chưa có phiên bản.</p>{% endfor %}
+</section>{% endblock %}

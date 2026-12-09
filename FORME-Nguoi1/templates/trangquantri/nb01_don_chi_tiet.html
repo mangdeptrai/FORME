@@ -1,0 +1,45 @@
+{% extends 'trangquantri/layout.html' %}
+{% load forme %}
+{% block noi_dung %}
+<div class="dau-muc"><h1>Đơn {{ don.ma_don }} – {{ don.khach_hang.ten_cua_hang }}</h1>{% include 'thanh_phan/nhan_trang_thai.html' with ma=don.trang_thai nhan=don.get_trang_thai_display nhom='don_hang' %}</div>
+{% include 'trangquantri/nb01_tabs.html' %}
+<div class="cards">
+{% include 'thanh_phan/the_chi_so.html' with tieu_de='Lý do ngoại lệ' gia_tri=don.get_ly_do_ngoai_le_display|default:'—' %}
+{% include 'thanh_phan/the_chi_so.html' with tieu_de='Đã thu' gia_tri=da_thu|tien %}
+{% include 'thanh_phan/the_chi_so.html' with tieu_de='Tổng thanh toán' gia_tri=don.tong_thanh_toan|tien ghi_chu=don.get_hinh_thuc_tt_display %}
+{% if con_lai is not None %}{% include 'thanh_phan/the_chi_so.html' with tieu_de='Thời hạn xử lý còn lại' gia_tri=con_lai|thoi_luong %}{% endif %}
+</div>
+<section class="panel"><h2>Tồn khả dụng từng SKU</h2><div class="bang-cuon"><table><thead><tr><th>SKU</th><th class="so-luong">SL đơn</th><th class="so-luong">Đang giữ cho đơn</th><th class="so-luong">Tồn khả dụng</th><th>Tình trạng</th></tr></thead><tbody>
+{% for t in ton %}<tr><td>{{ t.dong.bien_the.sku }}</td><td class="so-luong">{{ t.dong.so_luong }}</td><td class="so-luong">{{ t.dang_giu }}</td><td class="so-luong">{{ t.kha_dung }}</td><td>{% if t.thieu %}<span class="nhan bad">Thiếu {{ t.thieu }}</span>{% else %}<span class="nhan ok">Đủ</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% if don.trang_thai == 'CHO_XU_LY_NGOAI_LE' %}
+<section class="panel"><h2>Xử lý</h2>
+<div class="hanh-dong">
+{% if co_the_giu_lai %}<form method="post" action="{% url 'm3:giu_lai' don.ma_don %}">{% csrf_token %}<button class="btn" type="submit">Giữ lại hàng</button></form>
+{% else %}<p class="notice warn">Đơn chưa thanh toán đã được giữ lại một lần: chỉ có thể hủy hoặc chờ khách thanh toán (UC12 A3).</p>{% endif %}
+<button type="button" class="btn danger" data-mo-hop-thoai="hop-thoai-huy">Hủy đơn</button>
+</div>
+<form method="post" action="{% url 'm3:hen_kiem_tra' don.ma_don %}" class="luoi-form">{% csrf_token %}{{ form_hen.non_field_errors }}
+{% include 'thanh_phan/truong_form.html' with truong=form_hen.ngay_hen %}{% include 'thanh_phan/truong_form.html' with truong=form_hen.ghi_chu %}
+<div><button class="btn outline" type="submit">Hẹn kiểm tra lại (thiếu hàng)</button></div></form>
+</section>
+{% endif %}
+{% if don.trang_thai == 'DA_HUY' %}
+<section class="panel"><h2>Đề nghị hoàn tiền</h2>
+<table><tbody>{% for dn in cac_de_nghi %}<tr><td>#{{ dn.pk }} {{ dn.get_nguon_phat_sinh_display }}</td><td class="so-tien">{{ dn.so_tien|tien }}</td><td>{% include 'thanh_phan/nhan_trang_thai.html' with ma=dn.trang_thai nhan=dn.get_trang_thai_display nhom='de_nghi_hoan_tien' %}</td><td>{{ dn.nguoi_lap }}</td></tr>{% empty %}<tr><td>Chưa có đề nghị.</td></tr>{% endfor %}</tbody></table>
+{% if co_the_de_nghi > 0 %}<p>Phần đã thu chưa được đề nghị: <strong>{{ co_the_de_nghi|tien }}</strong></p>
+<button type="button" class="btn" data-mo-hop-thoai="hop-thoai-de-nghi">Lập đề nghị hoàn</button>{% endif %}
+</section>
+{% endif %}
+<section class="panel"><h2>Lịch sử</h2><table><tbody>{% for ls in lich_su %}<tr><td>{{ ls.thoi_diem|date:'H:i d/m/Y' }}</td><td>{{ ls.trang_thai_moi|nhan_don }}</td><td>{{ ls.ly_do|default:'' }}</td><td>{{ ls.nguoi_thuc_hien|default:'Hệ thống' }}</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}
+{% block hop_thoai %}
+<dialog id="hop-thoai-huy" class="modal" aria-labelledby="hop-thoai-huy-tieu-de"{% if form_huy.errors %} data-tu-mo{% endif %}>
+<form method="post" action="{% url 'm3:huy_ngoai_le' don.ma_don %}">{% csrf_token %}<h2 id="hop-thoai-huy-tieu-de">Hủy đơn {{ don.ma_don }}</h2>
+<p>Hủy toàn bộ đơn, giải phóng hàng giữ và cam kết. Đơn đã thu tiền cần lập đề nghị hoàn.</p>{% include 'thanh_phan/truong_form.html' with truong=form_huy.ly_do %}
+<div class="hanh-dong"><button type="button" class="btn outline" data-dong-hop-thoai>Quay lại</button><button type="submit" class="btn danger">Xác nhận hủy</button></div></form></dialog>
+<dialog id="hop-thoai-de-nghi" class="modal" aria-labelledby="hop-thoai-de-nghi-tieu-de"{% if form_so_tien.errors %} data-tu-mo{% endif %}>
+<form method="post" action="{% url 'm3:lap_de_nghi_hoan_don' don.ma_don %}">{% csrf_token %}<h2 id="hop-thoai-de-nghi-tieu-de">Lập đề nghị hoàn – {{ don.ma_don }}</h2>
+{{ form_so_tien.non_field_errors }}{% include 'thanh_phan/truong_form.html' with truong=form_so_tien.so_tien %}
+<div class="hanh-dong"><button type="button" class="btn outline" data-dong-hop-thoai>Quay lại</button><button type="submit" class="btn">Lập đề nghị</button></div></form></dialog>
+{% endblock %}

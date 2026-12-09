@@ -1,0 +1,48 @@
+{% extends "admin_base.html" %}{% block title %}Quản lý người dùng{% endblock %}
+{% block admin_content %}
+<div class="admin-heading">
+ <div><p class="eyebrow">Quản trị / Tài khoản</p><h1>Quản lý người dùng</h1><p class="muted">Quản lý tài khoản khách hàng và nhân viên trong hệ thống.</p></div>
+ <div class="action-box"><button type="button" class="act add" data-open="dlg-user-add">{{ icon('plus') }}Thêm tài khoản</button></div>
+</div>
+<div class="admin-cards">
+ <div class="metric"><small>Tổng tài khoản</small><b>{{ users|length }}</b><span>Đang quản lý</span></div>
+ <div class="metric"><small>Đang hoạt động</small><b>{{ users|selectattr('status','equalto','Hoạt động')|list|length }}</b><span class="good">Trạng thái tốt</span></div>
+ <div class="metric"><small>Nhóm quyền</small><b>{{ roles|length }}</b><span>Khách hàng, nhân viên, quản trị viên</span></div>
+</div>
+<div class="panel">
+ <div class="panel-head"><h3>Danh sách tài khoản</h3><span class="result-count">{{ users|length }} tài khoản</span></div>
+ <table><thead><tr><th>Mã</th><th>Họ tên / Đơn vị</th><th>Email</th><th>Số điện thoại</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+ {% for u in users %}<tr>
+  <td>{{ u.id }}</td><td class="wrap"><b>{{ u.name }}</b></td><td>{{ u.email }}</td><td>{{ u.phone }}</td><td>{{ u.role }}</td>
+  <td><span class="status {{ 'ok' if u.status=='Hoạt động' else 'off' }}">{{ u.status }}</span></td>
+  <td><div class="action-box">
+   <button type="button" class="act" data-open="dlg-user-{{ u.id }}">{{ icon('edit') }}Sửa</button>
+   <form method="post" action="{{ url_for('lock_user',uid=u.id) }}"><button class="act warn">{{ icon('unlock' if u.status=='Đã khóa' else 'lock') }}{{ 'Mở khóa' if u.status=='Đã khóa' else 'Khóa' }}</button></form>
+   <form method="post" action="{{ url_for('delete_user',uid=u.id) }}" data-confirm="Xóa tài khoản {{ u.name }}?"><button class="act danger">{{ icon('trash') }}Xóa</button></form>
+  </div></td>
+ </tr>{% endfor %}
+ </tbody></table>
+</div>
+
+{% macro user_fields(u=None) %}
+ <div class="form-grid">
+  <div class="field"><label>Họ và tên / Đơn vị</label><input name="name" required value="{{ u.name if u else '' }}" placeholder="Nhập họ và tên"></div>
+  <div class="field"><label>Vai trò</label><select name="role">{% for r in roles %}<option {% if (u and u.role==r) or (not u and r=='Nhân viên bán hàng') %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Email</label><input name="email" type="email" required value="{{ u.email if u else '' }}" placeholder="name@example.com"></div>
+  <div class="field"><label>Số điện thoại</label><input name="phone" required value="{{ u.phone if u else '' }}" placeholder="Nhập số điện thoại"></div>
+ </div>
+{% endmacro %}
+
+<dialog class="modal" id="dlg-user-add"><form method="post">
+ <div class="modal-head"><h3>Thêm tài khoản</h3><button type="button" class="modal-x" data-close aria-label="Đóng">{{ icon('x', 18) }}</button></div>
+ <div class="modal-body">{{ user_fields() }}</div>
+ <div class="modal-foot"><button type="button" class="btn btn-outline" data-close>Hủy</button><button class="btn btn-primary">Thêm tài khoản</button></div>
+</form></dialog>
+{% for u in users %}
+<dialog class="modal" id="dlg-user-{{ u.id }}"><form method="post" action="{{ url_for('edit_user',uid=u.id) }}">
+ <div class="modal-head"><h3>Sửa tài khoản {{ u.id }}</h3><button type="button" class="modal-x" data-close aria-label="Đóng">{{ icon('x', 18) }}</button></div>
+ <div class="modal-body">{{ user_fields(u) }}</div>
+ <div class="modal-foot"><button type="button" class="btn btn-outline" data-close>Hủy</button><button class="btn btn-primary">Lưu thay đổi</button></div>
+</form></dialog>
+{% endfor %}
+{% endblock %}

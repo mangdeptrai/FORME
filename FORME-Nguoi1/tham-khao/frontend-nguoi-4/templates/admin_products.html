@@ -1,0 +1,52 @@
+{% extends "admin_base.html" %}{% block title %}Quản lý sản phẩm{% endblock %}
+{% block admin_content %}
+<div class="admin-heading">
+ <div><p class="eyebrow">Quản trị / Hàng hóa</p><h1>Quản lý sản phẩm</h1><p class="muted">Danh mục, mã sản phẩm, MOQ và tình trạng kinh doanh.</p></div>
+ <div class="action-box"><button type="button" class="act add" data-open="dlg-prod-add">{{ icon('plus') }}Thêm sản phẩm</button></div>
+</div>
+<div class="panel">
+ <div class="panel-head"><h3>Danh sách sản phẩm</h3><span class="result-count">{{ products|length }} sản phẩm</span></div>
+ <table><thead><tr><th>Sản phẩm</th><th>Mã SKU</th><th>Danh mục</th><th>MOQ</th><th>Tồn kho</th><th>Giá từ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+ {% for p in products %}<tr>
+  <td class="wrap"><div class="table-product"><img src="{{ p.image }}" alt=""><b>{{ p.name }}</b></div></td>
+  <td>{{ p.sku }}</td><td>{{ p.category }}</td><td>{{ p.moq }}</td><td>{{ p.stock }}</td><td>{{ money(p.tiers[0][2]) }}</td>
+  <td><span class="status {{ 'ok' if p.status=='Đang kinh doanh' else 'warn' if p.status=='Sắp hết hàng' else 'off' }}">{{ p.status }}</span></td>
+  <td><div class="action-box">
+   <button type="button" class="act" data-open="dlg-prod-{{ p.id }}">{{ icon('edit') }}Sửa</button>
+   <form method="post" action="{{ url_for('delete_product',pid=p.id) }}" data-confirm="Xóa sản phẩm {{ p.name }}?"><button class="act danger">{{ icon('trash') }}Xóa</button></form>
+  </div></td>
+ </tr>{% else %}<tr><td colspan="8" class="empty">Chưa có sản phẩm nào.</td></tr>{% endfor %}
+ </tbody></table>
+</div>
+
+<dialog class="modal" id="dlg-prod-add"><form method="post">
+ <div class="modal-head"><h3>Thêm sản phẩm mới</h3><button type="button" class="modal-x" data-close aria-label="Đóng">{{ icon('x', 18) }}</button></div>
+ <div class="modal-body"><div class="form-grid">
+  <div class="field full-row"><label>Tên sản phẩm</label><input name="name" required placeholder="Ví dụ: Áo polo nam"></div>
+  <div class="field"><label>Mã SKU</label><input name="sku" required placeholder="Ví dụ: AP-NAM"></div>
+  <div class="field"><label>Danh mục</label><input name="category" required placeholder="Ví dụ: Áo polo"></div>
+  <div class="field"><label>MOQ</label><input name="moq" type="number" min="1" required placeholder="Số lượng tối thiểu"></div>
+  <div class="field"><label>Tồn kho</label><input name="stock" type="number" min="0" required placeholder="Số lượng tồn"></div>
+  <div class="field full-row"><label>Giá bán (đ)</label><input name="price" type="text" inputmode="numeric" required placeholder="Ví dụ: 50,000"></div>
+  <div class="field full-row"><label>Ảnh sản phẩm (đường dẫn)</label><input name="image" type="url" placeholder="https://… (không bắt buộc)"></div>
+ </div></div>
+ <div class="modal-foot"><button type="button" class="btn btn-outline" data-close>Hủy</button><button class="btn btn-primary">Thêm sản phẩm</button></div>
+</form></dialog>
+
+{% for p in products %}
+<dialog class="modal" id="dlg-prod-{{ p.id }}"><form method="post" action="{{ url_for('edit_product',pid=p.id) }}">
+ <div class="modal-head"><h3>Sửa sản phẩm</h3><button type="button" class="modal-x" data-close aria-label="Đóng">{{ icon('x', 18) }}</button></div>
+ <div class="modal-body"><div class="form-grid">
+  <div class="field full-row"><label>Tên sản phẩm</label><input name="name" required value="{{ p.name }}"></div>
+  <div class="field"><label>Mã SKU</label><input name="sku" required value="{{ p.sku }}"></div>
+  <div class="field"><label>Danh mục</label><input name="category" required value="{{ p.category }}"></div>
+  <div class="field"><label>MOQ</label><input name="moq" type="number" min="1" required value="{{ p.moq }}"></div>
+  <div class="field"><label>Tồn kho</label><input name="stock" type="number" min="0" required value="{{ p.stock }}"></div>
+  <div class="field full-row"><label>Trạng thái</label><select name="status">{% for s in statuses %}<option {% if s==p.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="field full-row"><label>Ảnh sản phẩm (đường dẫn)</label><input name="image" type="url" value="{{ p.image }}"></div>
+  <p class="hint full-row" style="grid-column:1/-1;margin:0">Giá bán theo từng bậc số lượng được chỉnh tại mục Bảng giá sỉ.</p>
+ </div></div>
+ <div class="modal-foot"><button type="button" class="btn btn-outline" data-close>Hủy</button><button class="btn btn-primary">Lưu thay đổi</button></div>
+</form></dialog>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('products') }}">Sản phẩm</a> / {{ p.name }}</div>
+<div class="detail-layout">
+ <div class="detail-photo"><img src="{{ p.image }}" alt="{{ p.name }}"></div>
+ <div class="detail-content">
+  <p class="eyebrow">{{ p.category }} · {{ p.sku }}</p><h1>{{ p.name }}</h1>
+  <p class="muted">Sản phẩm dành cho khách hàng mua sỉ. Đơn giá được xác định theo tổng số lượng của từng sản phẩm trong đơn.</p>
+  <div class="detail-stats">
+   <div><small>Số lượng tối thiểu (MOQ)</small><b>{{ p.moq }} sản phẩm</b></div>
+   <div><small>Tồn kho tham khảo</small><b>{{ p.stock }} sản phẩm</b></div>
+  </div>
+  <h3>Bảng giá sỉ</h3>
+  <table><thead><tr><th>Tổng số lượng sản phẩm</th><th>Đơn giá</th></tr></thead><tbody>{% for a,b,price in p.tiers %}<tr><td>{{ a }} – {{ b if b else 'Trở lên' }}</td><td class="price">{{ money(price) }}</td></tr>{% endfor %}</tbody></table>
+  {% if session.get('role') != 'Quản trị viên' %}
+  <form method="post" action="{{ url_for('cart_page') }}" class="add-cart">
+   <input type="hidden" name="product_id" value="{{ p.id }}">
+   <label for="variant">Màu sắc / kích thước</label>
+   <label for="quantity">Số lượng đặt sỉ</label>
+   <select id="variant" name="variant">{% for v in p.variants %}<option>{{ v }}</option>{% endfor %}</select>
+   <input id="quantity" type="number" name="quantity" min="{{ p.moq }}" step="1" value="{{ p.moq }}" required>
+   <button class="btn btn-primary" type="submit">{{ icon('cart', 18) }}Thêm vào giỏ hàng</button>
+  </form>
+  {% endif %}
+  <p class="hint" style="margin-top:14px">MOQ được tính theo tổng số lượng các biến thể thuộc cùng một sản phẩm.</p>
+ </div>
+</div>
+{% endblock %}

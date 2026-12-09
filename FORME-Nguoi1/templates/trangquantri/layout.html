@@ -1,0 +1,59 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block tieu_de %}{{ man_hinh }}{% endblock %} – FORME</title>
+  <link rel="stylesheet" href="{% static 'css/forme.css' %}">
+  <script src="{% static 'js/forme.js' %}" defer></script>
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Đến nội dung chính</a>
+<header class="thanh-tren">
+  <a class="brand" href="{% url 'trang_chu' %}" aria-label="FORME – trang chủ">
+    <img class="logo-mark" src="{% static 'img/logo-shirt.svg' %}" alt="" width="44" height="44">
+    <b>FORME</b>
+  </a>
+  <div class="tai-khoan">
+    <details class="menu-tai-khoan"><summary>{{ nhan_vai_tro }}: {{ request.user.ho_ten }}</summary><div><button type="button" data-mo-hop-thoai="doi-mat-khau">Đổi mật khẩu</button></div></details>
+    <form method="post" action="{% url 'dang_xuat' %}">
+      {% csrf_token %}<button class="btn outline" type="submit">Đăng xuất</button>
+    </form>
+  </div>
+</header>
+<div class="khung{% if menu_noi_bo %} co-thanh-ben{% endif %}">
+  {% if menu_noi_bo %}
+  <aside class="thanh-ben" aria-label="Điều hướng theo vai trò">
+    <nav aria-label="Menu nội bộ">
+      {% for nhom in menu_noi_bo %}
+      <section class="nhom-menu"{% if nhom.ten %} aria-labelledby="menu-nhom-{{ forloop.counter }}"{% endif %}>
+        {% if nhom.ten %}<h2 id="menu-nhom-{{ forloop.counter }}">{{ nhom.ten }}</h2>{% endif %}
+        <ul>
+        {% for muc in nhom.cac_muc %}
+          <li>
+          {% if muc.url %}
+            <a class="nav{% if muc.dang_chon %} active{% endif %}" href="{{ muc.url }}" data-menu="{{ muc.ma }}"{% if muc.dang_chon %} aria-current="page"{% endif %}>{{ muc.ten }}</a>
+          {% else %}
+            <span class="nav chua-co{% if muc.dang_chon %} active{% endif %}" aria-disabled="true" data-menu="{{ muc.ma }}"{% if muc.dang_chon %} aria-current="page"{% endif %}>
+              <span>{{ muc.ten }}</span><small>Làm ở lát {{ muc.lat }}</small>
+            </span>
+          {% endif %}
+          </li>
+        {% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
+    </nav>
+  </aside>
+  {% endif %}
+  <main id="noi-dung" class="noi-dung" tabindex="-1">
+    {% block vi_tri %}<p class="vi-tri">{{ nhan_vai_tro }} / {{ man_hinh }}</p>{% endblock %}
+    {% include 'thanh_phan/thong_bao.html' %}
+    {% block noi_dung %}{% endblock %}
+  </main>
+</div>
+{% block hop_thoai %}{% endblock %}
+{% include 'tai_khoan/hop_thoai_doi_mat_khau.html' %}
+</body>
+</html>

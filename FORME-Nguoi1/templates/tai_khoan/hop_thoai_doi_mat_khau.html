@@ -1,0 +1,11 @@
+{% if request.user.is_authenticated %}
+<dialog id="doi-mat-khau" class="modal" aria-labelledby="doi-mat-khau-tieu-de"{% if mo_doi_mat_khau %} data-tu-mo{% endif %}>
+  <form method="post" action="{% url 'doi_mat_khau' %}">
+    {% csrf_token %}<h2 id="doi-mat-khau-tieu-de">Đổi mật khẩu</h2>
+    {{ form_doi_mat_khau.non_field_errors }}
+    {% for field in form_doi_mat_khau %}{% include 'thanh_phan/truong_form.html' with truong=field only %}{% endfor %}
+    <ul class="muted">{% for note in form_doi_mat_khau.huong_dan_mat_khau %}<li>{{ note }}</li>{% endfor %}</ul>
+    <div class="hanh-dong"><button class="btn outline" type="button" data-dong-hop-thoai>Quay lại</button><button class="btn" type="submit">Lưu</button></div>
+  </form>
+</dialog>
+{% endif %}

@@ -1,0 +1,36 @@
+{% extends "admin_base.html" %}{% block title %}Bảng giá sỉ{% endblock %}
+{% block admin_content %}
+<div class="admin-heading"><div><p class="eyebrow">Quản trị / Chính sách bán</p><h1>Bảng giá sỉ</h1><p class="muted">Giá được xác định theo tổng số lượng của từng sản phẩm trong đơn.</p></div></div>
+<div class="panel">
+ <table class="grouped"><thead><tr><th>Sản phẩm</th><th>MOQ</th><th>Bậc số lượng</th><th>Đơn giá</th><th>Thao tác</th></tr></thead>
+ {% for p in products %}<tbody>
+  {% for a,b,price in p.tiers %}<tr>
+   {% if loop.first %}<td rowspan="{{ p.tiers|length }}"><b>{{ p.name }}</b><small class="block muted">{{ p.sku }}</small></td><td rowspan="{{ p.tiers|length }}">{{ p.moq }}</td>{% endif %}
+   <td>{{ a }} – {{ b if b else 'Trở lên' }}</td><td class="price">{{ money(price) }}</td>
+   {% if loop.first %}<td rowspan="{{ p.tiers|length }}"><div class="action-box"><button type="button" class="act" data-open="dlg-price-{{ p.id }}">{{ icon('edit') }}Sửa bảng giá</button></div></td>{% endif %}
+  </tr>{% endfor %}
+ </tbody>{% endfor %}
+ </table>
+</div>
+
+{% for p in products %}
+<dialog class="modal" id="dlg-price-{{ p.id }}"><form method="post" action="{{ url_for('edit_prices',pid=p.id) }}">
+ <div class="modal-head"><h3>Sửa bảng giá – {{ p.name }}</h3><button type="button" class="modal-x" data-close aria-label="Đóng">{{ icon('x', 18) }}</button></div>
+ <div class="modal-body">
+  <div class="field"><label>MOQ (số lượng tối thiểu)</label><input name="moq" type="number" min="1" required value="{{ p.moq }}"></div>
+  <div class="field" style="margin-top:18px"><label>Các bậc giá theo tổng số lượng</label></div>
+  <div class="tier-rows">
+   {% for a,b,price in p.tiers %}<div class="tier-row">
+    <span class="lbl">Từ</span><input name="from" type="number" min="1" required value="{{ a }}" {% if loop.first %}readonly{% endif %}>
+    <input name="price" type="text" inputmode="numeric" required value="{{ price }}" placeholder="Đơn giá (đ)">
+    <span class="to">{{ ('đến ' ~ b) if b else 'trở lên' }}</span>
+    <button type="button" class="act danger" data-remove title="Xóa bậc" aria-label="Xóa bậc">{{ icon('trash') }}</button>
+   </div>{% endfor %}
+  </div>
+  <button type="button" class="btn btn-outline btn-sm tier-add" data-add-tier>{{ icon('plus') }}Thêm bậc giá</button>
+  <p class="hint" style="margin:14px 0 0">Mốc số lượng phải tăng dần; bậc cuối áp dụng cho mọi số lượng lớn hơn.</p>
+ </div>
+ <div class="modal-foot"><button type="button" class="btn btn-outline" data-close>Hủy</button><button class="btn btn-primary">Lưu bảng giá</button></div>
+</form></dialog>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'congkhachhang/layout.html' %}
+{% load forme %}
+{% block noi_dung %}
+<h1>Đơn hàng của tôi</h1>
+<form method="get" class="hanh-dong loc-mot-dong"><label for="loc-trang-thai">Trạng thái</label>
+<select id="loc-trang-thai" name="trang_thai"><option value="">Tất cả</option>{% for ma, nhan in cac_trang_thai %}<option value="{{ ma }}"{% if ma == trang_thai_loc %} selected{% endif %}>{{ nhan }}</option>{% endfor %}</select>
+<button class="btn outline" type="submit">Lọc</button></form>
+<section class="panel">{% if cac_don %}
+<div class="bang-cuon"><table><thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Hình thức</th><th>Trạng thái</th><th>Thanh toán</th><th class="so-tien">Tổng thanh toán</th></tr></thead><tbody>
+{% for don in cac_don %}<tr><td><a href="{% url 'm3:chi_tiet_don' don.ma_don %}">{{ don.ma_don }}</a></td><td>{{ don.created_at|date:'H:i d/m/Y' }}</td><td>{{ don.get_hinh_thuc_tt_display }}</td>
+<td>{% include 'thanh_phan/nhan_trang_thai.html' with ma=don.trang_thai nhan=don.get_trang_thai_display nhom='don_hang' %}</td>
+<td>{% if don.hinh_thuc_tt == 'TRA_TRUOC' %}{% include 'thanh_phan/nhan_trang_thai.html' with ma=don.trang_thai_tt nhan=don.get_trang_thai_tt_display nhom='don_hang' %}{% else %}—{% endif %}</td>
+<td class="so-tien">{{ don.tong_thanh_toan|tien }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>Chưa có đơn hàng{% if trang_thai_loc %} ở trạng thái này{% endif %}.</p>{% endif %}</section>
+{% endblock %}

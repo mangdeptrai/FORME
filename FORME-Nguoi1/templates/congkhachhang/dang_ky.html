@@ -1,0 +1,13 @@
+{% load static %}
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng ký khách sỉ – FORME</title><link rel="stylesheet" href="{% static 'css/forme.css' %}"></head>
+<body class="page-dang-nhap"><main class="panel dang-nhap dang-ky-khach">
+<h1>Đăng ký khách sỉ</h1><p class="phu-de">Website quản lý bán sỉ quần áo</p>
+<form method="post" action="{% url 'dang_ky' %}">
+{% csrf_token %}{{ form.non_field_errors }}
+<div class="luoi-form">{% for field in form %}{% include 'thanh_phan/truong_form.html' with truong=field only %}{% endfor %}</div>
+<ul class="muted">{% for note in form.huong_dan_mat_khau %}<li>{{ note }}</li>{% endfor %}</ul>
+{% if goi_y_dang_nhap %}<p class="notice info">Bạn đã có tài khoản? <a href="{% url 'dang_nhap' %}">Đăng nhập</a>.</p>{% endif %}
+<button class="btn" type="submit">Đăng ký</button>
+</form><p class="dang-ky"><a href="{% url 'dang_nhap' %}">Về đăng nhập</a></p>
+</main></body></html>

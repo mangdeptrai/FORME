@@ -1,0 +1,12 @@
+{# Dùng cho hành động nguy hiểm ở các lát UC; không gắn hành động giả vào trang tạm. #}
+<dialog id="{{ ma_hop_thoai }}" class="modal" aria-labelledby="{{ ma_hop_thoai }}-tieu-de">
+  <form method="post" action="{{ duong_dan }}">
+    {% csrf_token %}
+    <h2 id="{{ ma_hop_thoai }}-tieu-de">{{ tieu_de }}</h2>
+    <p>{{ noi_dung }}</p>
+    <div class="hanh-dong">
+      <button type="button" class="btn outline" data-dong-hop-thoai>Quay lại</button>
+      <button type="submit" class="btn danger">{{ nhan_xac_nhan|default:'Xác nhận' }}</button>
+    </div>
+  </form>
+</dialog>

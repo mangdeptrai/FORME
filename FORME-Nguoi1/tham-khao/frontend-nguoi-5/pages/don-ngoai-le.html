@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Đơn ngoại lệ | FORME
+  </title>
+  <link href="../assets/css/style.css" rel="stylesheet"/>
+ </head>
+ <body data-depth="1" data-page="exception">
+  <div class="shell">
+   <aside class="sidebar" id="sidebar">
+    <button class="mobile-close" onclick="toggleMenu()">
+     ×
+    </button>
+    <div class="brand">
+     <div class="logo">
+      <img alt="FORME Logo" class="logo-mark" src="../assets/img/logo-shirt.svg"/>
+     </div>
+     <div>
+      <b>
+       FORME
+      </b>
+     </div>
+    </div>
+    <nav id="nav">
+    </nav>
+   </aside>
+   <main class="main">
+    <header class="top">
+     <div>
+      <button class="hamb" onclick="toggleMenu()">
+       ☰
+      </button>
+      <span class="crumb" id="crumb">
+       Nội bộ / Tổng quan
+      </span>
+     </div>
+     <div class="right">
+      <span class="rolehint">
+       Vai trò hiển thị
+      </span>
+      <select id="role" onchange="changeRole(this.value)">
+       <option value="all">
+        Tất cả
+       </option>
+       <option value="sales">
+        Nhân viên bán hàng
+       </option>
+       <option value="stock">
+        Nhân viên kho
+       </option>
+       <option value="account">
+        Kế toán
+       </option>
+       <option value="admin">
+        Quản trị viên
+       </option>
+      </select>
+      <div class="avatar-wrap" id="avatarWrap">
+       <button class="avatar-btn" type="button" onclick="toggleProfileMenu(event)" aria-label="Mở menu tài khoản">
+        <div class="avatar" id="avatarDisplay">N5</div>
+       </button>
+       <div class="profile-menu" id="profileMenu">
+        <button type="button" onclick="openProfileModal()">Chỉnh sửa thông tin</button>
+        <button type="button" onclick="openAvatarModal()">Đổi ảnh đại diện</button>
+        <button type="button" onclick="logoutDemo()">Đăng xuất</button>
+       </div>
+      </div>
+     </div>
+    </header>
+    <div id="content">
+     <noscript>
+      Vui lòng bật JavaScript để sử dụng giao diện.
+     </noscript>
+    </div>
+</main>
+  </div>
+  <div class="modal-bg" id="overlay" onclick="if(event.target===this)closeModal()">
+   <div class="modal" id="modal">
+   </div>
+  </div>
+  <div class="toast" id="toast" role="status">
+  </div>
+  <script src="../assets/js/config.js">
+  </script>
+  <script src="../assets/js/modules/dashboard.js">
+  </script>
+  <script src="../assets/js/modules/ban-hang.js">
+  </script>
+  <script src="../assets/js/modules/kho.js">
+  </script>
+  <script src="../assets/js/modules/ke-toan.js">
+  </script>
+  <script src="../assets/js/modules/bao-cao.js">
+  </script>
+  <script src="../assets/js/modules/gia-lap.js">
+  </script>
+  <script src="../assets/js/workflows.js">
+  </script>
+  <script src="../assets/js/app.js">
+  </script>
+ </body>
+</html>

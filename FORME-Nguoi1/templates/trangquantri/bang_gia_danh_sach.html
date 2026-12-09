@@ -1,0 +1,8 @@
+{% extends 'trangquantri/layout.html' %}
+{% block noi_dung %}
+{% include 'trangquantri/quan_tri_tabs.html' %}
+<section class="panel"><h1>Bảng giá</h1>
+<p>Chọn Giá sỉ của sản phẩm để xem phiên bản và bậc giá.</p>
+<div class="bang-cuon"><table><thead><tr><th>Mã sản phẩm</th><th>Tên sản phẩm</th><th>Thao tác</th></tr></thead>
+<tbody>{% for sp in cac_san_pham %}<tr><td>{{ sp.ma_san_pham }}</td><td>{{ sp.ten_san_pham }}</td><td><a class="btn outline small" href="{% url 'm2:bang_gia' sp.pk %}">Giá sỉ</a></td></tr>{% empty %}<tr><td colspan="3">Chưa có sản phẩm. Khai báo tại tab Sản phẩm.</td></tr>{% endfor %}</tbody></table></div>
+</section>{% endblock %}

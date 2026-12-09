@@ -1,0 +1,12 @@
+{% extends 'trangquantri/layout.html' %}
+{% load forme %}
+{% block noi_dung %}
+<section class="panel"><h1>Chính sách hạng khách hàng</h1><p>Mỗi lần lưu tạo phiên bản mới có ngày hiệu lực; đơn đã đặt giữ nguyên bản chụp chính sách.</p>
+<div class="bang-cuon"><table><thead><tr><th>Hạng</th><th>Doanh số 12 tháng</th><th>Chiết khấu</th><th>Hạn mức</th><th>Thời hạn nợ</th><th>Hiệu lực từ</th></tr></thead><tbody>
+{% for row in cac_hang %}{% with cs=row.chinh_sach %}<tr><td>{{ row.hang.ten_hang }}</td><td>{% if cs %}{% if cs.nguong_tu == 0 %}Dưới {{ cs.nguong_den|trieu }} triệu{% elif cs.nguong_den != None %}{{ cs.nguong_tu|trieu }} – dưới {{ cs.nguong_den|trieu }} triệu{% else %}Từ {{ cs.nguong_tu|trieu }} triệu{% endif %}{% else %}Chưa khai báo{% endif %}</td><td>{{ cs.ty_le_chiet_khau|floatformat:"-2" }}%</td><td>{{ cs.han_muc|tien }}</td><td>{% if row.hang.ma_hang == 'DONG' %}Trả trước{% else %}{{ cs.so_ngay_no }} ngày{% endif %}</td><td>{{ cs.ngay_hieu_luc|date:'d/m/Y' }}</td></tr>{% endwith %}{% endfor %}
+</tbody></table></div><a class="btn outline" href="{% url 'm2:lich_su_hang' %}">Xem lịch sử xét hạng</a></section>
+{% for row in cac_hang %}<section class="panel"><h2>Tạo phiên bản mới – hạng {{ row.hang.ten_hang }}</h2>
+<form method="post" action="{% url 'm2:chinh_sach_hang' %}">{% csrf_token %}<input type="hidden" name="hang_id" value="{{ row.hang.pk }}">{{ row.form.non_field_errors }}
+<div class="luoi-form">{% for field in row.form %}{% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}<div class="truong">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div><button class="btn primary">Lưu phiên bản</button></form></section>{% endfor %}
+<section class="panel"><h2>Điều chỉnh hạng thủ công</h2><form method="post" action="{% url 'm2:dieu_chinh_hang' %}">{% csrf_token %}{{ form_dieu_chinh.non_field_errors }}<div class="luoi-form">{% for field in form_dieu_chinh %}<div class="truong">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div><button class="btn primary">Lưu điều chỉnh</button></form></section>
+{% endblock %}

@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Các tab trang quản trị">
+  <a href="{% url 'm2:san_pham' %}"{% if not tab_hien_tai %} aria-current="page"{% endif %}>Sản phẩm</a>
+  <a href="{% url 'm2:bang_gia_danh_sach' %}"{% if tab_hien_tai == 'bang_gia' %} aria-current="page"{% endif %}>Bảng giá</a>
+  <a href="{% url 'nguoi_dung' %}"{% if tab_hien_tai == 'nguoi_dung' %} aria-current="page"{% endif %}>Người dùng</a>
+</nav>

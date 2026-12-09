@@ -1,0 +1,37 @@
+{% extends 'trangquantri/layout.html' %}
+{% block noi_dung %}
+{% include 'trangquantri/quan_tri_tabs.html' %}
+<section class="panel">
+  <div class="dau-muc"><h1>Danh mục, sản phẩm</h1><a class="btn" href="{% url 'm2:them_san_pham' %}">Thêm sản phẩm</a></div>
+  <div class="bang-cuon"><table><caption>Sản phẩm</caption>
+    <thead><tr><th>Mã sản phẩm</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody>{% for sp in cac_san_pham %}<tr>
+      <td>{{ sp.ma_san_pham }}</td><td>{{ sp.ten_san_pham }}</td><td>{{ sp.danh_muc.ten_danh_muc }}</td>
+      <td>{% include 'thanh_phan/nhan_trang_thai.html' with ma=sp.trang_thai nhan=sp.get_trang_thai_display nhom='san_pham' only %}</td>
+      <td><a class="btn outline small" href="{% url 'm2:sua_san_pham' sp.pk %}">Sửa</a> <a class="btn outline small" href="{% url 'm2:bang_gia' sp.pk %}">Giá sỉ</a></td>
+    </tr>{% empty %}<tr><td colspan="5">Chưa có sản phẩm.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="panel"><h2>Danh mục</h2>
+  {% for row in cac_danh_muc %}<div class="dong-danh-muc">
+    <form method="post" action="{% url 'm2:sua_danh_muc' row.doi_tuong.pk %}">
+      {% csrf_token %}{{ row.form.non_field_errors }}
+      <div class="luoi-form">{% for field in row.form %}{% include 'thanh_phan/truong_form.html' with truong=field only %}{% endfor %}</div>
+      <button class="btn outline small" type="submit">Lưu danh mục</button>
+    </form>
+    {% if row.co_the_xoa %}<button class="btn danger small" type="button" data-mo-hop-thoai="xoa-dm-{{ row.doi_tuong.pk }}">Xóa danh mục</button>{% else %}<p class="muted">Danh mục còn sản phẩm, không được xóa.</p>{% endif %}
+  </div>{% endfor %}
+  <h2>Thêm danh mục</h2>
+  <form method="post" action="{% url 'm2:them_danh_muc' %}">
+    {% csrf_token %}{{ form_danh_muc.non_field_errors }}
+    <div class="luoi-form">{% for field in form_danh_muc %}{% include 'thanh_phan/truong_form.html' with truong=field only %}{% endfor %}</div>
+    <button class="btn" type="submit">Thêm danh mục</button>
+  </form>
+</section>
+{% endblock %}
+{% block hop_thoai %}{% for row in cac_danh_muc %}{% if row.co_the_xoa %}
+  {% url 'm2:xoa_danh_muc' row.doi_tuong.pk as action %}
+  {% with id=row.doi_tuong.pk|stringformat:'s' %}{% with dialog_id='xoa-dm-'|add:id %}
+    {% include 'thanh_phan/xac_nhan.html' with ma_hop_thoai=dialog_id duong_dan=action tieu_de='Xóa danh mục' noi_dung=row.doi_tuong.ten_danh_muc nhan_xac_nhan='Xóa danh mục' %}
+  {% endwith %}{% endwith %}
+{% endif %}{% endfor %}{% endblock %}
