@@ -12,6 +12,7 @@
 </head>
 <body class="cong-khach-hang">
 <a class="bo-qua" href="#noi-dung">Đến nội dung chính</a>
+<div class="kh-thong-bao-dau" role="note"><p><span>Bán sỉ tận xưởng</span><span>MOQ cộng gộp các màu, size</span><span>Giá giảm theo bậc số lượng</span><span>Chiết khấu hạng {{ ten_hang }}</span></p></div>
 <header class="thanh-tren thanh-tren-khach">
   <div class="kh-hang-tren">
     <a class="brand" href="{% url 'trang_chu' %}" aria-label="FORME – trang chủ">
@@ -42,7 +43,12 @@
   {% block noi_dung %}{% endblock %}
 </main>
 <footer class="kh-chan-trang">
-  <div><b>FORME</b><span>Bán sỉ quần áo do doanh nghiệp tự sản xuất · Giá theo bậc số lượng · MOQ cộng gộp màu, size</span></div>
+  <div class="kh-chan-trang-luoi">
+    <div class="kh-chan-trang-thuong-hieu"><b>FORME</b><p>Bán sỉ quần áo do doanh nghiệp tự sản xuất · Giá theo bậc số lượng · MOQ cộng gộp màu, size</p></div>
+    <nav aria-label="Liên kết chân trang"><h2>Mua hàng</h2><ul>{% for muc in menu_khach %}{% if muc.url %}<li><a href="{{ muc.url }}">{{ muc.ten }}</a></li>{% endif %}{% endfor %}</ul></nav>
+    <div><h2>Chính sách sỉ</h2><ul><li>MOQ tính trên tổng số lượng của một sản phẩm</li><li>Đơn giá theo bậc số lượng</li><li>Chiết khấu theo hạng khách hàng</li></ul></div>
+  </div>
+  <p class="kh-ban-quyen">© FORME</p>
 </footer>
 {% block hop_thoai %}{% endblock %}
 {% include 'tai_khoan/hop_thoai_doi_mat_khau.html' %}

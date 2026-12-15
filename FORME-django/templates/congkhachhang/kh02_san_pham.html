@@ -1,31 +1,61 @@
-{% extends 'congkhachhang/layout.html' %}{% load forme %}
+{% extends 'congkhachhang/layout.html' %}{% load static forme %}
 {% block noi_dung %}
-<section class="kh-gioi-thieu" aria-labelledby="tieu-de-danh-sach">
-  <p class="kh-eyebrow">Bán sỉ tận xưởng</p>
-  <h1 id="tieu-de-danh-sach">Danh sách sản phẩm</h1>
-  <p class="muted">Giá hiển thị là bậc giá thấp nhất; chiết khấu hạng được áp dụng khi đặt hàng.</p>
-  <ul class="kh-diem-ban-si">
-    <li>MOQ cộng gộp các màu, size</li>
-    <li>Giá giảm theo bậc số lượng</li>
-    <li>Chiết khấu hạng {{ ten_hang }} khi đặt hàng</li>
-  </ul>
+{% if not request.GET %}
+{# Banner, dải chính sách và ô danh mục: chỉ trình bày chính sách sỉ sẵn có (MOQ, bậc giá, chiết khấu hạng), không phải chức năng mới. #}
+<section class="kh-hero" aria-label="Giới thiệu">
+  <div class="kh-hero-chu">
+    <p class="kh-eyebrow">FORME · Bán sỉ tận xưởng</p>
+    <p class="kh-hero-tieu-de">Quần áo sỉ tận xưởng, mua càng nhiều giá càng tốt</p>
+    <p class="kh-hero-mo-ta">Mỗi mẫu có bảng giá theo bậc số lượng. MOQ cộng gộp các màu, size; chiết khấu hạng {{ ten_hang }} được trừ khi đặt hàng.</p>
+    <div class="kh-hero-nut"><a class="btn kh-nut-lon" href="#san-pham">Xem sản phẩm</a><a class="btn outline kh-nut-sang" href="{% url 'm3:gio_hang' %}">Mở giỏ hàng</a></div>
+  </div>
+  <div class="kh-hero-anh" aria-hidden="true">
+    <img src="{% static 'img/san-pham/ao-khoac-jean.webp' %}" alt="" width="690" height="600">
+    <img src="{% static 'img/san-pham/dam-hoa-nhi.webp' %}" alt="" width="690" height="600">
+    <img src="{% static 'img/san-pham/ao-hoodie-ni.webp' %}" alt="" width="690" height="600">
+  </div>
 </section>
+<ul class="kh-cam-ket" aria-label="Chính sách bán sỉ">
+  <li><svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg><span><b>Hàng tận xưởng</b>Doanh nghiệp tự sản xuất</span></li>
+  <li><svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span><b>Giá theo bậc</b>Mua nhiều, đơn giá giảm</span></li>
+  <li><svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span><b>MOQ cộng gộp</b>Tính chung các màu, size</span></li>
+  <li><svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><span><b>Chiết khấu hạng {{ ten_hang }}</b>Trừ khi đặt hàng</span></li>
+</ul>
+<section class="kh-o-danh-muc" aria-labelledby="tieu-de-danh-muc">
+  <h2 id="tieu-de-danh-muc">Mua theo danh mục</h2>
+  <div class="kh-luoi-danh-muc">
+  {% for gia_tri, nhan in form.fields.danh_muc.choices %}{% if gia_tri %}{% with anh=nhan|anh_danh_muc %}
+    <a class="kh-the-danh-muc" href="?danh_muc={{ gia_tri }}#san-pham">
+      {% if anh %}<img src="{% static anh %}" alt="" loading="lazy" width="690" height="600">{% endif %}
+      <span>{{ nhan }}<svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+    </a>
+  {% endwith %}{% endif %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="kh-dau-luoi" id="san-pham">
+  <div>
+    <h1>Danh sách sản phẩm</h1>
+    <p class="muted">Giá hiển thị là bậc giá thấp nhất; chiết khấu hạng được áp dụng khi đặt hàng.</p>
+  </div>
+  {% if trang %}<p class="kh-so-ket-qua">{{ trang.paginator.count }} sản phẩm</p>{% endif %}
+</div>
 {# Lối tắt danh mục: chỉ là liên kết GET tới bộ lọc danh_muc sẵn có của UC04. #}
 <nav class="kh-danh-muc" aria-label="Danh mục sản phẩm">
   {% for gia_tri, nhan in form.fields.danh_muc.choices %}
-  <a href="?danh_muc={{ gia_tri }}"{% if form.danh_muc.value|default:'' == gia_tri %} class="dang-chon" aria-current="page"{% endif %}>{{ nhan }}</a>
+  <a href="?danh_muc={{ gia_tri }}#san-pham"{% if form.danh_muc.value|default:'' == gia_tri %} class="dang-chon" aria-current="page"{% endif %}>{{ nhan }}</a>
   {% endfor %}
 </nav>
 <div class="danh-sach-khach">
   <aside class="bo-loc-khach" aria-labelledby="tieu-de-bo-loc">
     <h2 id="tieu-de-bo-loc">Danh mục và bộ lọc</h2>
-    <form method="get" action="{% url 'm3:san_pham' %}">{{ form.non_field_errors }}
+    <form method="get" action="{% url 'm3:san_pham' %}#san-pham">{{ form.non_field_errors }}
       {% for field in form.visible_fields %}<div class="truong">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
       <div class="kh-nut-loc"><button class="btn" type="submit">Áp dụng</button><a class="btn outline" href="{% url 'm3:san_pham' %}">Bỏ bộ lọc</a></div>
     </form>
   </aside>
   <section aria-label="Kết quả">
-    {% if trang %}<p class="kh-so-ket-qua">{{ trang.paginator.count }} sản phẩm</p>{% endif %}
     <div class="luoi-san-pham">
     {% for sp in trang %}
       <article class="the-san-pham">
@@ -33,10 +63,11 @@
           <div class="kh-khung-anh">
             {% if sp.anh %}<img class="anh-san-pham" src="{{ sp.anh }}" alt="{{ sp.ten }}" loading="lazy" width="690" height="600">{% else %}<div class="anh-san-pham anh-trong" role="img" aria-label="Chưa có ảnh {{ sp.ten }}">Ảnh sản phẩm</div>{% endif %}
             <span class="nhan {{ sp.mau }}">{{ sp.nhan }}</span>
+            <span class="kh-xem-nhanh" aria-hidden="true">Chọn màu, size &amp; mua</span>
           </div>
           <h2>{{ sp.ten }}</h2>
         </a>
-        <p class="kh-gia">Từ <b>{{ sp.gia|tien }}</b></p>
+        <p class="kh-gia"><span>Giá sỉ từ</span> <b>{{ sp.gia|tien }}</b></p>
         <p class="kh-moq">MOQ {{ sp.moq }} chiếc / sản phẩm</p>
       </article>
     {% empty %}<div class="notice info">Không có sản phẩm phù hợp. Hãy bỏ bớt bộ lọc để tìm lại.</div>{% endfor %}
