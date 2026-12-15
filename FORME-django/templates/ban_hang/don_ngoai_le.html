@@ -1,7 +1,7 @@
 {% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
 {% include 'ban_hang/tabs.html' with tab_ban_hang='ngoai_le' %}
 <h1>Hàng đợi bán hàng – Đơn ngoại lệ</h1>
-<p class="muted">Dữ liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }}</p>
+<p class="muted">Các đơn bị dừng luồng tự động cần nhân viên bán hàng xử lý (UC12). Dữ liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }}</p>
 <div class="cards">
 <div class="card"><h2>Quá hạn giữ hàng</h2><strong>{{ dem.QUA_HAN_GIU }}</strong></div>
 <div class="card"><h2>Thiếu hàng khi xuất</h2><strong>{{ dem.THIEU_HANG_KHI_XUAT }}</strong></div>

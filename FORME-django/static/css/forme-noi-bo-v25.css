@@ -81,3 +81,23 @@
 .forme-noi-bo .noi-dung>.o-quet{min-width:0}
 .forme-noi-bo .panel .bang-cuon{max-width:100%}
 .forme-noi-bo .the-chi-so .the:focus-visible{outline:3px solid #f2ea1e}
+/* Rà soát 12/2026: nút chính theo docs/08 (xanh dương, chữ trắng); vàng chỉ còn cho mục menu đang chọn và nhấn mạnh. */
+.forme-noi-bo .btn{background:#367dcb;color:#fff;border-color:#367dcb}
+.forme-noi-bo .btn:hover{background:#2a66ab;color:#fff;border-color:#2a66ab}
+.forme-noi-bo .btn:disabled{background:#b8c6d9;border-color:#b8c6d9;color:#fff}
+.forme-noi-bo .btn.outline{background:#fff;border-color:#c9d8ec;color:#0c1b48}
+.forme-noi-bo .btn.outline:hover{background:#e5f0fd;color:#0c1b48}
+.forme-noi-bo .btn.danger{background:#fff;border-color:#e3a5a5;color:#a32636}
+.forme-noi-bo .btn.danger:hover{background:#fce6e6;color:#a32636}
+.forme-noi-bo .thanh-tren .btn.outline{background:#ffffff;border-color:transparent}
+.forme-noi-bo button:focus-visible,.forme-noi-bo a:focus-visible,.forme-noi-bo summary:focus-visible{outline:3px solid #f2ea1e;outline-offset:2px}
+.forme-noi-bo .nav:hover:not(.active){background:#ffffff14;color:#fff}
+.forme-noi-bo td.so-tien,.forme-noi-bo th.so-tien,.forme-noi-bo td.so-luong{font-variant-numeric:tabular-nums}
+.forme-noi-bo tbody tr:hover{background:#eef5fd}
+@media(max-width:800px){.forme-noi-bo .vi-tri{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.forme-noi-bo .v25-top-start{flex:1}.forme-noi-bo .tai-khoan .btn{min-height:36px;padding:6px 10px;font-size:12px}}
+@media(max-width:480px){.forme-noi-bo .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.forme-noi-bo .card{padding:12px}.forme-noi-bo .card h2{font-size:12px;margin-bottom:6px}.forme-noi-bo .card strong{font-size:20px}.forme-noi-bo .the-chi-so{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.forme-noi-bo .the-chi-so .the{padding:12px}.forme-noi-bo .the-chi-so .the strong{font-size:19px}.forme-noi-bo .noi-dung>h1,.forme-noi-bo .dau-dashboard h1{font-size:22px}}
+/* Tiêu đề cột không ngắt giữa chữ; bảng đã nằm trong khung cuộn ngang. */
+.forme-noi-bo th{overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
+@media(max-width:480px){.forme-noi-bo .menu-tai-khoan summary{gap:0}.forme-noi-bo .tai-khoan{gap:6px}.forme-noi-bo .thanh-tren{padding:12px}}
+/* Liên kết trong khối đầu mục nằm trong panel nền sáng: không dùng chữ trắng (trước đây bị ẩn, vd. "Về danh sách"). */
+.forme-noi-bo .panel .dau-muc>a:not(.btn),.forme-noi-bo .panel .dau-don-hang>a:not(.btn),.forme-noi-bo .panel>p>a:not(.btn){color:#367dcb}

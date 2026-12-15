@@ -39,7 +39,7 @@
 {% elif chua_ban_giao %}<p class="muted">Duyệt hủy: giải phóng hàng giữ và cam kết, đơn chuyển Đã hủy; đơn đã thu tiền thì lập đề nghị hoàn tiền chờ Kế toán duyệt.</p>
 <form method="post" action="{% url 'm6:duyet_yeu_cau' yc.ma_yeu_cau %}">{% csrf_token %}<button class="btn">Duyệt</button></form>
 {% elif don_da_huy %}<p class="notice warn">Đơn đã hủy – chọn Từ chối</p>
-{% else %}<p class="notice warn">Đơn đã bàn giao vận chuyển hoặc không còn được hủy: chọn Từ chối và nhập lý do.</p>{% endif %}
+{% else %}<p class="notice warn">Đơn đã bàn giao vận chuyển hoặc không còn được hủy: chọn Từ chối và nhập lý do (UC14 A1).</p>{% endif %}
 <form id="tu-choi" method="post" action="{% url 'm6:tu_choi_yeu_cau' yc.ma_yeu_cau %}" class="panel">{% csrf_token %}<h3>Từ chối</h3>
 <div class="truong">{{ form_tu_choi.ly_do.label_tag }}{{ form_tu_choi.ly_do }}{{ form_tu_choi.ly_do.errors }}</div><button class="btn danger">Từ chối</button></form></section>{% endif %}
 {% if yc.trang_thai == 'CHO_HOAN_TIEN' or cac_de_nghi %}<section class="panel"><h2>Đề nghị hoàn tiền</h2>
