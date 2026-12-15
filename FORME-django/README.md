@@ -66,6 +66,18 @@ chạy lại khi mẫu còn nguyên thì không ghi thêm hoặc đổi ngày. K
 đúng hai lệnh trên để người dùng tự chạy. `MAT_KHAU_DEMO` phải có trong môi trường trước khi nạp;
 thiếu biến thì lệnh dừng trước khi ghi, không dùng mật khẩu dự phòng.
 
+**Thêm sản phẩm mẫu (tùy chọn).** Sau `nap_du_lieu_mau`, có thể chạy thêm:
+
+```powershell
+python manage.py nap_san_pham_mau
+```
+
+Lệnh thêm 2 danh mục mới (Áo khoác, Váy đầm) và 12 sản phẩm (87 SKU), mỗi sản phẩm có bảng giá
+sỉ nhiều bậc và tồn kho từ một phiếu nhập thành phẩm. Dữ liệu được ghi qua đúng các lớp điều khiển
+của UC25, UC26, UC15 bằng tài khoản Quản trị viên và NV kho, nên đi qua đủ các bước kiểm tra như khi
+thao tác trên màn hình. Lệnh không tạo đơn hàng hay công nợ, và chạy lại thì bỏ qua sản phẩm đã có.
+Ảnh minh họa nằm ở `static/img/san-pham/`; khi Quản trị viên tải ảnh thật lên (UC25), ảnh tải lên được ưu tiên hiển thị.
+
 CSDL PostgreSQL trên máy này có tên chính xác `Webbansiquanao`, chủ sở hữu `bansi`.
 Biến môi trường người dùng `DB_NAME` phải là `Webbansiquanao` (giữ nguyên chữ hoa `W`);
 `DB_USER=bansi`, `DB_HOST=localhost`, `DB_PORT=5432`. Mật khẩu và khóa chỉ đọc từ biến môi trường.
@@ -93,7 +105,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Với cơ sở dữ liệu demo mới, đặt `MAT_KHAU_DEMO` và chạy `manage.py nap_du_lieu_mau` trước khi mở web. Với cơ sở dữ liệu đang dùng, bước migrate đủ để chạy bản cập nhật mà vẫn giữ dữ liệu. Khách hàng và nhân viên bán hàng mở **Thông báo** trên thanh đầu trang. Nếu chạy trên Linux, đặt `BANSI_FONT_PDF` trỏ tới font TrueType hỗ trợ tiếng Việt, chẳng hạn DejaVu Sans.
+Với cơ sở dữ liệu demo mới, đặt `MAT_KHAU_DEMO` và chạy `manage.py nap_du_lieu_mau` trước khi mở web. Với cơ sở dữ liệu đang dùng, bước migrate đủ để chạy bản cập nhật mà vẫn giữ dữ liệu. Khách hàng và nhân viên bán hàng mở **Thông báo** trên thanh đầu trang. Trên Linux/Vercel không có font Windows, xuất PDF tự dùng font DejaVu Sans đi kèm ở `m7_bao_cao/fonts/`; muốn đổi font thì đặt `BANSI_FONT_PDF`.
 
 ## Điều quan trọng nhất
 
