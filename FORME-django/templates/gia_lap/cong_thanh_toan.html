@@ -1,0 +1,13 @@
+{% load static forme %}<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giả lập cổng thanh toán</title><link rel="stylesheet" href="{% static 'css/forme.css' %}"></head>
+<body><main class="noi-dung">
+<h1>Giả lập cổng thanh toán</h1>
+<p class="notice warn">Chọn kết quả thanh toán để mô phỏng.</p>
+<section class="panel"><p>Mã giao dịch: <strong>{{ ma_gd }}</strong></p><p>Số tiền: <strong>{{ so_tien|tien }}</strong></p>
+<div class="hanh-dong">
+{% for n in cac_nut %}<form method="post" action="{% url 'tich_hop:ket_qua_cong_thanh_toan' %}"><input type="hidden" name="ma_tham_chieu" value="{{ ma_gd }}"><input type="hidden" name="so_tien" value="{{ n.so_tien }}"><input type="hidden" name="ket_qua" value="{{ n.ket_qua }}"><input type="hidden" name="chu_ky" value="{{ n.chu_ky }}"><input type="hidden" name="quay_lai" value="1"><button class="btn{% if not forloop.first %} outline{% endif %}">{{ n.nhan }}</button></form>{% endfor %}
+<form method="post" action="{% url 'gia_lap:khong_gui_ket_qua' %}">{% csrf_token %}<input type="hidden" name="maGD" value="{{ ma_gd }}"><button class="btn outline">Không gửi kết quả</button></form>
+{% for n in nut_sau %}<form method="post" action="{% url 'tich_hop:ket_qua_cong_thanh_toan' %}"><input type="hidden" name="ma_tham_chieu" value="{{ ma_gd }}"><input type="hidden" name="so_tien" value="{{ n.so_tien }}"><input type="hidden" name="ket_qua" value="{{ n.ket_qua }}"><input type="hidden" name="chu_ky" value="{{ n.chu_ky }}"><input type="hidden" name="quay_lai" value="1"><button class="btn outline">{{ n.nhan }}</button></form>{% endfor %}
+</div></section>
+</main></body></html>

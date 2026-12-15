@@ -1,0 +1,22 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+<h1>Ghi nhận thu</h1>
+<p class="muted">Số liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }}</p>
+{% if ket_qua.da_ghi %}<div class="notice warn" role="alert"><p>Khoản thu cùng mã tham chiếu đã được ghi nhận thành công; không ghi lại.</p>
+<p>{{ ket_qua.giao_dich.ma_tham_chieu }} · {{ ket_qua.giao_dich.so_tien|tien }} · {{ ket_qua.giao_dich.get_phuong_thuc_display }} · {{ ket_qua.giao_dich.thoi_diem|date:'H:i d/m/Y' }} · Đơn {% if ket_qua.giao_dich.don_hang_id %}{{ ket_qua.giao_dich.don_hang.ma_don }}{% else %}{{ ket_qua.giao_dich.khoan_phai_thu.don_hang.ma_don }}{% endif %} · <span class="nhan {{ ket_qua.giao_dich.trang_thai|mau_trang_thai:'giao_dich' }}">{{ ket_qua.giao_dich.get_trang_thai_display }}</span></p></div>{% endif %}
+<div class="bo-cuc-dat-hang"><div>
+<section class="panel"><h2>Đơn trả trước chưa thu đủ, khoản phải thu còn số dư</h2>
+<form method="get" class="o-quet"><label for="id_q">Tìm</label><input type="text" id="id_q" name="q" value="{{ tu_khoa }}" maxlength="50" placeholder="Mã đơn hoặc tên cửa hàng"><button class="btn outline">Tìm</button></form>
+<div class="bang-cuon"><table><thead><tr><th>Đơn</th><th>Khách hàng</th><th>Loại</th><th class="so-tien">Còn phải thu</th><th></th></tr></thead><tbody>
+{% for d in cac_doi_tuong %}<tr><td>{{ d.don.ma_don }}</td><td>{{ d.khach.ten_cua_hang }}</td><td>{{ d.loai }}</td><td class="so-tien">{{ d.con_lai|tien }}</td><td><a href="?doi_tuong={{ d.ma }}{% if tu_khoa %}&amp;q={{ tu_khoa|urlencode }}{% endif %}">Ghi thu</a></td></tr>
+{% empty %}<tr><td colspan="5">Không có đơn hoặc khoản phải thu cần ghi thu.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><h2>Giao dịch cần đối soát</h2><p class="muted">Kết quả cổng sai chữ ký hoặc sai số tiền. Xác nhận hợp lệ thì ghi nhận như kết quả đúng; từ chối thì giao dịch Thất bại, không đổi đơn hay khoản phải thu.</p><div class="bang-cuon"><table><thead><tr><th>Mã tham chiếu</th><th>Loại</th><th>Đơn</th><th class="so-tien">Số tiền</th><th>Thời điểm</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+{% for g in can_doi_soat %}<tr><td>{{ g.ma_tham_chieu }}</td><td>{{ g.get_loai_display }}</td><td>{% if g.don_hang_id %}{{ g.don_hang.ma_don }}{% elif g.khoan_phai_thu_id %}{{ g.khoan_phai_thu.don_hang.ma_don }}{% else %}{{ g.de_nghi_hoan_tien.don_hang.ma_don }} · đề nghị #{{ g.de_nghi_hoan_tien_id }}{% endif %}</td><td class="so-tien">{{ g.so_tien|tien }}</td><td>{{ g.thoi_diem|date:'H:i d/m/Y' }}</td><td><span class="nhan {{ g.trang_thai|mau_trang_thai:'giao_dich' }}">{{ g.get_trang_thai_display }}</span></td>
+<td class="hanh-dong"><form method="post" action="{% url 'm5:xac_nhan_doi_soat' g.pk %}">{% csrf_token %}<button class="btn">Xác nhận</button></form>
+<form method="post" action="{% url 'm5:tu_choi_doi_soat' g.pk %}" class="o-quet">{% csrf_token %}<label class="sr-only" for="ly-do-{{ g.pk }}">Lý do từ chối</label><input type="text" id="ly-do-{{ g.pk }}" name="ly_do" maxlength="200" required placeholder="Lý do từ chối"><button class="btn outline">Từ chối</button></form></td></tr>
+{% empty %}<tr><td colspan="7">Không có giao dịch cần đối soát.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+<aside><section class="panel"><h2>Ghi nhận thanh toán thủ công</h2>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+{% for f in form %}<div class="truong">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endfor %}
+<button class="btn">Xác nhận ghi thu</button></form></section></aside></div>
+{% endblock %}

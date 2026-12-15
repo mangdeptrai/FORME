@@ -1,0 +1,26 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+{% include 'kho/tabs.html' %}<h1>Nhận hàng trả/hoàn</h1>
+{% if loi %}<p class="notice bad">{{ loi }}</p>{% endif %}
+{% if not phieu %}
+<section class="panel"><h2>Lệnh nhận hàng</h2><div class="bang-cuon"><table><thead><tr><th>Số phiếu</th><th>Loại</th><th>Đơn hàng</th><th>Phiếu xuất gốc</th><th>Yêu cầu</th><th>Lập lúc</th></tr></thead><tbody>
+{% for p in cac_lenh %}<tr><td><a href="{% url 'm4:nhan_hang_phieu' p.ma_phieu %}">{{ p.ma_phieu }}</a></td><td>{{ p.get_loai_display }}</td><td>{{ p.phieu_xuat_goc.don_hang.ma_don }} – {{ p.phieu_xuat_goc.don_hang.khach_hang.ten_cua_hang }}</td><td>{{ p.phieu_xuat_goc.ma_phieu }}</td><td>{{ p.yeu_cau_huy_tra.ma_yeu_cau|default:'—' }}</td><td>{{ p.ngay_nhap|date:'H:i d/m/Y' }}</td></tr>
+{% empty %}<tr><td colspan="6">Không có lệnh nhận hàng.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><h2>Đã xác nhận</h2><div class="bang-cuon"><table><thead><tr><th>Số phiếu</th><th>Loại</th><th>Đơn hàng</th><th>Xác nhận lúc</th></tr></thead><tbody>
+{% for p in da_xac_nhan %}<tr><td><a href="{% url 'm4:nhan_hang_phieu' p.ma_phieu %}">{{ p.ma_phieu }}</a></td><td>{{ p.get_loai_display }}</td><td>{{ p.phieu_xuat_goc.don_hang.ma_don }}</td><td>{{ p.ngay_xac_nhan|date:'H:i d/m/Y' }}</td></tr>
+{% empty %}<tr><td colspan="4">Chưa có phiếu.</td></tr>{% endfor %}</tbody></table></div></section>
+{% else %}
+<p><a href="{% url 'm4:nhan_hang' %}">Về danh sách lệnh nhận hàng</a></p>
+<p>Số phiếu <strong>{{ phieu.ma_phieu }}</strong> · {{ phieu.get_loai_display }} · Đơn {{ phieu.phieu_xuat_goc.don_hang.ma_don }} · Phiếu xuất gốc {{ phieu.phieu_xuat_goc.ma_phieu }}{% if phieu.yeu_cau_huy_tra %} · Yêu cầu {{ phieu.yeu_cau_huy_tra.ma_yeu_cau }}{% endif %} · <span class="nhan {{ phieu.trang_thai|mau_trang_thai }}">{{ phieu.get_trang_thai_display }}</span></p>
+{% if phieu.trang_thai == 'NHAP' %}<section class="panel"><form method="post" enctype="multipart/form-data" action="{% url 'm4:nhan_hang_phieu' phieu.ma_phieu %}">{% csrf_token %}{{ form.non_field_errors }}
+{% if co_khong_nhan %}<p>Hàng trả: kiểm từng SKU và nhập ba số: Đạt (nhập tồn bán), Lỗi (lỗi sản xuất, ghi chi phí hàng hỏng), Không chấp nhận (gửi trả khách). Tổng ba số không vượt số còn được nhận. Kết quả cộng dồn vào yêu cầu; chốt giá trị trả một lần khi đã nhận đủ.</p>
+{% else %}<p>Hàng hoàn: kiểm từng SKU và nhập hai số: Đạt (nhập tồn bán), Lỗi (hỏng, ghi chi phí). Tổng hai số không vượt số còn được nhận; có hàng Lỗi thì đính kèm biên bản hàng hỏng.</p>{% endif %}
+<div class="bang-cuon"><table><thead><tr><th>SKU</th><th>Biến thể</th><th class="so-tien">Số trên lệnh</th><th class="so-tien">Đã kiểm nhận</th><th class="so-tien">Còn được nhận</th><th class="so-tien">Giá vốn đã xuất</th><th>Đạt</th><th>Lỗi</th>{% if co_khong_nhan %}<th>Không chấp nhận</th>{% endif %}</tr></thead><tbody>
+{% for r in cac_dong_form %}<tr><td>{{ r.dong_xuat.bien_the.sku }}</td><td>{{ r.dong_xuat.bien_the.san_pham.ten_san_pham }} · {{ r.dong_xuat.bien_the.mau_sac }} · {{ r.dong_xuat.bien_the.kich_thuoc }}</td><td class="so-tien">{{ r.so_luong_lenh }}</td><td class="so-tien">{{ r.da_nhan }}</td><td class="so-tien">{{ r.con_lai }}</td><td class="so-tien">{{ r.dong_xuat.gia_von_don_vi|tien }}</td>{% for o in r.o %}<td>{{ o }}{{ o.errors }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<div class="truong">{{ form.bien_ban.label_tag }}{{ form.bien_ban }}{{ form.bien_ban.errors }}</div>
+<button class="btn">Xác nhận phân loại</button></form></section>
+{% else %}<p>Đã xác nhận {{ phieu.ngay_xac_nhan|date:'H:i d/m/Y' }}. Phiếu không được sửa hoặc xóa.</p>
+<section class="panel"><div class="bang-cuon"><table><thead><tr><th>SKU</th><th class="so-tien">Đạt</th><th class="so-tien">Lỗi</th><th class="so-tien">Không chấp nhận</th><th class="so-tien">Giá vốn đơn vị</th><th class="so-tien">Giá vốn BQ sau dòng nhập</th></tr></thead><tbody>
+{% for d in ket_qua %}<tr><td>{{ d.bien_the.sku }}</td><td class="so-tien">{{ d.so_luong }}</td><td class="so-tien">{{ d.so_luong_loi }}</td><td class="so-tien">{{ d.so_luong_khong_nhan }}</td><td class="so-tien">{{ d.gia_von_don_vi|tien }}</td><td class="so-tien">{{ d.gia_von_binh_quan_sau|tien }}</td></tr>{% endfor %}</tbody></table></div>
+{% if chi_phi %}<p>Chi phí hàng hỏng: {{ chi_phi.so_tien|tien }}{% if chi_phi.chung_tu %} · có biên bản{% endif %}</p>{% endif %}</section>{% endif %}
+{% endif %}
+{% endblock %}

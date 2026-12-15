@@ -1,0 +1,30 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+{% include 'ban_hang/tabs.html' with tab_ban_hang='ngoai_le' %}
+<div class="dau-don-hang"><h1>Đơn {{ don.ma_don }} – {{ don.khach_hang.ten_cua_hang }}</h1><span class="nhan {{ don.trang_thai|mau_trang_thai }}">{{ don.get_trang_thai_display }}</span></div>
+<p class="muted">Dữ liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }} · <a href="{% url 'm3:ngoai_le' %}">Về hàng đợi</a></p>
+<section class="panel"><h2>Thông tin đơn</h2><dl class="thong-tin">
+{% if don.trang_thai == 'CHO_XU_LY_NGOAI_LE' %}<dt>Lý do ngoại lệ</dt><dd>{{ don.get_ly_do_ngoai_le_display }}</dd>
+<dt>Thời hạn xử lý còn lại</dt><dd>{% if qua_han_xu_ly %}<span class="nhan bad">Quá hạn xử lý</span> (hạn {{ han_xu_ly|date:'H:i d/m/Y' }}){% elif han_xu_ly %}{{ han_xu_ly|timeuntil }} (đến {{ han_xu_ly|date:'H:i d/m/Y' }}){% else %}—{% endif %}</dd>{% endif %}
+<dt>Hình thức thanh toán</dt><dd>{{ don.get_hinh_thuc_tt_display }}</dd>
+<dt>Tổng thanh toán</dt><dd>{{ don.tong_thanh_toan|tien }}</dd>
+{% if don.hinh_thuc_tt == 'TRA_TRUOC' %}<dt>Số đã thu</dt><dd>{{ da_thu|tien }} · {{ don.get_trang_thai_tt_display }}</dd>{% endif %}
+<dt>Số lần giữ lại</dt><dd>{{ don.so_lan_giu_lai }}</dd></dl></section>
+{% if don.trang_thai == 'CHO_XU_LY_NGOAI_LE' %}
+<section class="panel"><h2>Tồn khả dụng từng SKU</h2><div class="bang-cuon"><table><thead><tr><th>SKU</th><th>Biến thể</th><th class="so-tien">Theo đơn</th><th class="so-tien">Đang giữ</th><th class="so-tien">Tồn khả dụng</th><th>Tình trạng</th></tr></thead><tbody>
+{% for r in cac_sku %}<tr><td>{{ r.dong.bien_the.sku }}</td><td>{{ r.dong.bien_the.san_pham.ten_san_pham }} · {{ r.dong.bien_the.mau_sac }} · {{ r.dong.bien_the.kich_thuoc }}</td><td class="so-tien">{{ r.dong.so_luong }}</td><td class="so-tien">{{ r.dang_giu }}</td><td class="so-tien">{{ r.kha_dung }}</td><td>{% if r.thieu %}<span class="nhan bad">Thiếu {{ r.thieu }}</span>{% else %}<span class="nhan ok">Đủ</span>{% endif %}{% if r.kho_bao_thieu %} <span class="nhan warn">Kho báo thiếu khi xuất – chờ kiểm kê</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="hanh-dong">{% if cho_giu_lai %}{% if not thieu %}<form method="post" action="{% url 'm3:giu_lai' don.ma_don %}">{% csrf_token %}<button class="btn">Giữ lại hàng</button></form>{% endif %}{% else %}<p class="notice warn">{{ ly_do_chan }}</p>{% endif %}</div>
+{% if cho_giu_lai and thieu or form_hen.errors %}<form id="hen-kiem-tra" method="post" action="{% url 'm3:giu_lai' don.ma_don %}" class="panel">{% csrf_token %}<h3>Hẹn kiểm tra</h3><p class="muted">Vẫn thiếu hàng: hệ thống thử giữ lại; nếu còn thiếu, đơn giữ trạng thái ngoại lệ và ghi ngày hẹn.</p>
+<div class="truong">{{ form_hen.ngay_hen.label_tag }}{{ form_hen.ngay_hen }}{{ form_hen.ngay_hen.errors }}</div><button class="btn outline">Hẹn kiểm tra</button></form>{% endif %}
+<form id="huy-don" method="post" action="{% url 'm3:huy_ngoai_le' don.ma_don %}" class="panel">{% csrf_token %}<h3>{% if da_thu %}Hủy + hoàn{% else %}Hủy đơn{% endif %}</h3>
+<p class="muted">Hủy toàn bộ đơn: giải phóng hàng giữ và cam kết mua chịu.{% if da_thu %} Đơn đã thu {{ da_thu|tien }}: sau khi hủy, lập đề nghị hoàn tiền chờ Kế toán duyệt.{% endif %}</p>
+<div class="truong">{{ form_huy.ly_do.label_tag }}{{ form_huy.ly_do }}{{ form_huy.ly_do.errors }}</div><button class="btn danger">{% if da_thu %}Hủy + hoàn{% else %}Hủy{% endif %}</button></form>
+<p class="notice warn">Nhân viên không được sửa số lượng hay đổi hình thức thanh toán; hủy đơn đã thanh toán sẽ sinh đề nghị hoàn tiền chờ Kế toán duyệt.</p>
+</section>{% endif %}
+{% if don.trang_thai == 'DA_HUY' %}<section class="panel"><h2>Tiền chờ hoàn</h2><p>Đã thu {{ da_thu|tien }} · Chưa đề nghị hoàn {{ chua_de_nghi|tien }}</p>
+{% if chua_de_nghi %}<form id="lap-de-nghi-hoan" method="post" action="{% url 'm3:lap_de_nghi_hoan' don.ma_don %}">{% csrf_token %}<h3>Lập đề nghị hoàn</h3>{{ form_hoan.non_field_errors }}
+{% for f in form_hoan %}<div class="truong">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endfor %}<button class="btn">Lập đề nghị hoàn</button></form>{% endif %}
+{% if cac_de_nghi %}<div class="bang-cuon"><table><thead><tr><th>Đề nghị</th><th>Nguồn phát sinh</th><th class="so-tien">Số tiền</th><th>Người lập</th><th>Trạng thái</th></tr></thead><tbody>{% for d in cac_de_nghi %}<tr><td>#{{ d.pk }} · {{ d.created_at|date:'H:i d/m/Y' }}</td><td>{{ d.get_nguon_phat_sinh_display }}</td><td class="so-tien">{{ d.so_tien|tien }}</td><td>{{ d.nguoi_lap.ho_ten }}</td><td><span class="nhan {{ d.trang_thai|mau_trang_thai:'de_nghi_hoan_tien' }}">{{ d.get_trang_thai_display }}</span>{% if vuot_muc and d.trang_thai == 'CHO_DUYET' %} <span class="nhan bad">Vượt mức được hoàn – cần NV lập xem lại</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>{% endif %}
+<section class="panel"><h2>Lịch sử</h2><div class="bang-cuon"><table><thead><tr><th>Thời điểm</th><th>Trạng thái</th><th>Lý do</th><th>Người xử lý</th></tr></thead><tbody>
+{% for h in lich_su %}<tr><td>{{ h.thoi_diem|date:'H:i d/m/Y' }}</td><td>{{ h.get_trang_thai_moi_display }}</td><td>{{ h.ly_do|default:'' }}</td><td>{{ h.nguoi_thuc_hien.ho_ten|default:'Hệ thống' }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

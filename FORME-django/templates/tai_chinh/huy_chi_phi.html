@@ -1,0 +1,14 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+<h1>Hủy chi phí #{{ chi_phi.pk }}</h1>
+<p class="muted"><a href="{% url 'm5:chi_phi' %}">Về danh sách</a></p>
+<section class="panel"><dl class="thong-tin">
+<dt>Loại chi phí</dt><dd>{{ chi_phi.get_loai_chi_phi_display }}</dd>
+<dt>Số tiền</dt><dd>{{ chi_phi.so_tien|tien }}</dd>
+<dt>Ngày phát sinh</dt><dd>{{ chi_phi.ngay_phat_sinh|date:'d/m/Y' }}</dd>
+<dt>Mô tả</dt><dd>{{ chi_phi.mo_ta|default:'' }}</dd>
+<dt>Người ghi</dt><dd>{{ chi_phi.nhan_vien.ho_ten }}</dd></dl>
+{% if sua_duoc %}<p class="notice warn">Hủy khoản chi nhập tay: khoản chi bị bỏ khỏi chi phí; giá trị cũ được ghi vào nhật ký thao tác.</p>
+<form method="post" action="{% url 'm5:huy_chi_phi' chi_phi.pk %}">{% csrf_token %}<div class="hanh-dong"><a class="btn outline" href="{% url 'm5:chi_phi' %}">Quay lại</a><button class="btn danger">Xác nhận hủy</button></div></form>
+{% else %}<p class="notice warn">Chi phí hao hụt, hàng hỏng do hệ thống ghi; Kế toán không sửa, hủy trực tiếp.</p>{% endif %}
+</section>
+{% endblock %}

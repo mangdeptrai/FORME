@@ -1,0 +1,11 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+<h1>Đề nghị hoàn tiền</h1>
+<p class="muted">Duyệt và thực hiện hoàn tiền. Người duyệt là Kế toán và phải khác người lập. Số liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }}</p>
+<section class="panel"><h2>Đề nghị hoàn tiền</h2><div class="bang-cuon"><table><thead><tr><th>Đề nghị</th><th>Đơn</th><th>Khách hàng</th><th>Nguồn phát sinh</th><th>Người lập</th><th class="so-tien">Số tiền đề nghị</th><th class="so-tien">Đã hoàn</th><th>Trạng thái</th></tr></thead><tbody>
+{% for r in cac_de_nghi %}<tr><td><a href="{% url 'm5:chi_tiet_hoan_tien' r.de_nghi.pk %}">#{{ r.de_nghi.pk }}</a></td><td>{{ r.de_nghi.don_hang.ma_don }}</td><td>{{ r.de_nghi.don_hang.khach_hang.ten_cua_hang }}</td><td>{{ r.de_nghi.get_nguon_phat_sinh_display }}</td><td>{{ r.de_nghi.nguoi_lap.ho_ten }}</td><td class="so-tien">{{ r.de_nghi.so_tien|tien }}</td><td class="so-tien">{{ r.da_hoan|tien }}</td><td><span class="nhan {{ r.de_nghi.trang_thai|mau_trang_thai:'de_nghi_hoan_tien' }}">{{ r.de_nghi.get_trang_thai_display }}</span>{% if r.vuot_muc %} <span class="nhan bad">Vượt mức được hoàn – cần NV lập xem lại</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8">Không có đề nghị hoàn tiền.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><h2>Tiền chờ hoàn</h2><p class="muted">Đơn đã hủy có tiền đã thu chưa được đề nghị hoàn; NV bán hàng lập đề nghị. Chỉ đọc.</p>
+<div class="bang-cuon"><table><thead><tr><th>Đơn</th><th>Khách hàng</th><th class="so-tien">Đã thu</th><th class="so-tien">Chưa đề nghị hoàn</th></tr></thead><tbody>
+{% for r in tien_cho_hoan %}<tr><td>{{ r.don.ma_don }}</td><td>{{ r.don.khach_hang.ten_cua_hang }}</td><td class="so-tien">{{ r.da_thu|tien }}</td><td class="so-tien">{{ r.chua_de_nghi|tien }}</td></tr>
+{% empty %}<tr><td colspan="4">Không có đơn trong Tiền chờ hoàn.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

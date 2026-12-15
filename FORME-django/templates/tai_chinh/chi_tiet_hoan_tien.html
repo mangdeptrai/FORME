@@ -1,0 +1,32 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+<div class="dau-don-hang"><h1>Đề nghị hoàn tiền #{{ de_nghi.pk }} – đơn {{ don.ma_don }}</h1><span class="nhan {{ de_nghi.trang_thai|mau_trang_thai:'de_nghi_hoan_tien' }}">{{ de_nghi.get_trang_thai_display }}</span></div>
+<p class="muted">Số liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }} · <a href="{% url 'm5:hoan_tien' %}">Về danh sách</a></p>
+<section class="panel"><h2>Đề nghị</h2><dl class="thong-tin">
+<dt>Khách hàng</dt><dd>{{ don.khach_hang.ten_cua_hang }}</dd>
+<dt>Trạng thái đơn</dt><dd>{{ don.get_trang_thai_display }}</dd>
+<dt>Nguồn phát sinh</dt><dd>{{ de_nghi.get_nguon_phat_sinh_display }}</dd>
+<dt>Người lập</dt><dd>{{ de_nghi.nguoi_lap.ho_ten }} · {{ de_nghi.created_at|date:'H:i d/m/Y' }}</dd>
+{% if de_nghi.nguoi_duyet %}<dt>Người duyệt</dt><dd>{{ de_nghi.nguoi_duyet.ho_ten }} · {{ de_nghi.ngay_duyet|date:'H:i d/m/Y' }}</dd>{% endif %}
+<dt>Số tiền đề nghị</dt><dd>{{ de_nghi.so_tien|tien }}</dd>
+<dt>Đã hoàn</dt><dd>{{ da_hoan|tien }}</dd>
+<dt>Tổng đã thu của đơn</dt><dd>{{ tong_thu|tien }}</dd>
+<dt>Tổng nghĩa vụ hoàn của đơn</dt><dd>{{ tong_nghia_vu|tien }}</dd></dl></section>
+<section class="panel"><h2>Các giao dịch thu gốc</h2><div class="bang-cuon"><table><thead><tr><th>Mã tham chiếu</th><th>Phương thức</th><th>Thời điểm</th><th class="so-tien">Số tiền</th><th class="so-tien">Đã hoàn trước đó</th><th class="so-tien">Còn được hoàn</th></tr></thead><tbody>
+{% for g in cac_goc %}<tr><td>{{ g.thu.ma_tham_chieu }}</td><td>{{ g.thu.get_phuong_thuc_display }}</td><td>{{ g.thu.thoi_diem|date:'H:i d/m/Y' }}</td><td class="so-tien">{{ g.thu.so_tien|tien }}</td><td class="so-tien">{{ g.da_hoan|tien }}</td><td class="so-tien">{{ g.con|tien }}</td></tr>
+{% empty %}<tr><td colspan="6">Đơn chưa có khoản thu Thành công.</td></tr>{% endfor %}</tbody></table></div></section>
+{% if de_nghi.trang_thai == 'CHO_DUYET' %}<section class="panel"><h2>Duyệt</h2>{% if vuot_muc %}<p class="notice warn">Vượt mức được hoàn – cần NV lập xem lại. Kế toán từ chối và nhân viên lập đề nghị mới.</p>{% endif %}
+{% if tu_duyet %}<p class="notice warn">Bạn là người lập đề nghị này; người duyệt phải khác người lập.</p>{% else %}
+<div class="hanh-dong"><form method="post" action="{% url 'm5:duyet_hoan' de_nghi.pk %}">{% csrf_token %}<button class="btn">Duyệt</button></form></div>
+<form method="post" action="{% url 'm5:tu_choi_hoan' de_nghi.pk %}">{% csrf_token %}<div class="truong">{{ form_tu_choi.ly_do.label_tag }}{{ form_tu_choi.ly_do }}{{ form_tu_choi.ly_do.errors }}</div><button class="btn danger">Từ chối</button></form>{% endif %}
+</section>{% endif %}
+{% if de_nghi.trang_thai == 'DA_DUYET' %}<section class="panel"><h2>Thực hiện hoàn</h2>
+{% if goc_tiep and so_tien_tiep %}<p>Lần này hoàn {{ so_tien_tiep|tien }} vào khoản thu {{ goc_tiep.thu.ma_tham_chieu }} ({{ goc_tiep.thu.get_phuong_thuc_display }}); phần còn được hoàn của đề nghị: {{ con_duoc_hoan|tien }}.</p>
+{% if goc_tiep.thu.phuong_thuc == 'ONLINE' %}<form method="post" action="{% url 'm5:thuc_hien_hoan' de_nghi.pk %}">{% csrf_token %}<button class="btn">Gửi yêu cầu hoàn tới cổng</button></form>
+{% else %}<form method="post" enctype="multipart/form-data" action="{% url 'm5:thuc_hien_hoan' de_nghi.pk %}">{% csrf_token %}<p class="muted">Chuyển tiền hoàn ngoài hệ thống rồi nhập mã tham chiếu và chứng từ.</p>{{ form_thu_cong.non_field_errors }}
+{% for f in form_thu_cong %}<div class="truong">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endfor %}<button class="btn">Xác nhận đã hoàn</button></form>{% endif %}
+{% else %}<p class="muted">Không còn phần được hoàn ngay (đang chờ xác minh hoặc đã đủ).</p>{% endif %}
+</section>{% endif %}
+<section class="panel"><h2>Giao dịch hoàn</h2><div class="bang-cuon"><table><thead><tr><th>Mã tham chiếu</th><th>Thu gốc</th><th>Phương thức</th><th>Thời điểm</th><th class="so-tien">Số tiền</th><th>Trạng thái</th></tr></thead><tbody>
+{% for h in cac_hoan %}<tr><td>{{ h.ma_tham_chieu }}</td><td>{{ h.giao_dich_goc.ma_tham_chieu }}</td><td>{{ h.get_phuong_thuc_display }}</td><td>{{ h.thoi_diem|date:'H:i d/m/Y' }}</td><td class="so-tien">{{ h.so_tien|tien }}</td><td><span class="nhan {{ h.trang_thai|mau_trang_thai:'giao_dich' }}">{{ h.get_trang_thai_display }}</span></td></tr>
+{% empty %}<tr><td colspan="6">Chưa có giao dịch hoàn.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

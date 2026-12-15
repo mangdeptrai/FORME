@@ -1,0 +1,22 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+<nav class="tabs" aria-label="Loại báo cáo">{% for ma, ten in cac_loai %}<a href="{% url 'm7:bao_cao' ma %}"{% if ma == loai %} aria-current="page"{% endif %}>{{ ten }}</a>{% endfor %}</nav>
+<h1>{{ tieu_de }}</h1>
+{% if loi %}<p class="notice bad">{{ loi }}</p>{% endif %}
+<section class="panel"><form method="get" action="{% url 'm7:bao_cao' loai %}">{{ form.non_field_errors }}
+<div class="luoi-form">{% for f in form %}<div class="truong"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}</div>
+<button class="btn">Lập báo cáo</button></form></section>
+{% if bao_cao %}
+<p class="muted">{{ bao_cao.tham_so_mo_ta }} · Dữ liệu tại {{ bao_cao.lap_luc|date:'H:i d/m/Y' }}</p>
+{% for c in bao_cao.canh_bao %}<p class="notice warn">{{ c }}</p>{% endfor %}
+<section class="panel"><div class="bang-cuon"><table><thead><tr>{% for c in bao_cao.cot %}<th{% if not forloop.first %} class="so-tien"{% endif %}>{{ c }}</th>{% endfor %}</tr></thead><tbody>
+{% for d in bao_cao.dong %}<tr>{% for o in d %}<td{% if o.k == 'tien' or o.k == 'so' %} class="so-tien"{% endif %}>{% if o.k == 'tien' %}{{ o.v|tien }}{% elif o.k == 'so' %}{{ o.v|so_nguyen }}{% elif o.k == 'ngay' %}{{ o.v|date:'d/m/Y' }}{% else %}{{ o.v|default_if_none:'' }}{% endif %}</td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="{{ bao_cao.cot|length }}">Không có dữ liệu trong kỳ; các chỉ tiêu bằng 0.</td></tr>{% endfor %}
+{% if bao_cao.tong %}<tr class="dong-tong">{% for o in bao_cao.tong %}<td{% if o.k == 'tien' or o.k == 'so' %} class="so-tien"{% endif %}><strong>{% if o.k == 'tien' %}{{ o.v|tien }}{% elif o.k == 'so' %}{{ o.v|so_nguyen }}{% else %}{{ o.v|default_if_none:'' }}{% endif %}</strong></td>{% endfor %}</tr>{% endif %}
+</tbody></table></div>
+{% for g in bao_cao.ghi_chu %}<p class="muted ghi-chu-bao-cao">{{ g }}</p>{% endfor %}</section>
+{% if bao_cao.bieu_do.cot %}<section class="panel"><h2>{{ bao_cao.bieu_do.nhan }}</h2><div class="bieu-do-thanh">
+{% for c in bao_cao.bieu_do.cot %}<div class="hang-bieu-do"><span class="nhan-bieu-do">{{ c.nhan }}</span><span class="ray"><span class="thanh{% if c.v < 0 %} am{% endif %}" style="width:{{ c.ty_le }}%"></span></span><span class="so-tien">{{ c.v|tien }}</span></div>{% endfor %}
+</div></section>{% endif %}
+<p><a class="btn outline" href="{% url 'm7:xuat_bao_cao' loai %}?{{ chuoi_tham_so }}&amp;dinhDang=xlsx">Xuất Excel</a> <a class="btn outline" href="{% url 'm7:xuat_bao_cao' loai %}?{{ chuoi_tham_so }}&amp;dinhDang=pdf">Xuất PDF</a></p>
+{% endif %}
+{% endblock %}

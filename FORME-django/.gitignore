@@ -1,0 +1,32 @@
+# Moi truong Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Bien moi truong, mat khau - khong commit
+.env
+*.env
+!.env.mau
+
+# File sinh ra khi chay
+media/
+staticfiles/
+logs/
+gia_lap_du_lieu/
+chung_tu/
+anh_bang_chung/
+*.log
+
+# IDE, he dieu hanh
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Giao viec va bao cao cuc bo
+/GIAO-VIEC.md
+/BAO-CAO.md
+/tu-dong-codex.ps1
+
+/dashboard_cache/

@@ -1,0 +1,11 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+{% include 'ban_hang/tabs.html' with tab_ban_hang='yeu_cau' %}
+<h1>Hàng đợi bán hàng – Yêu cầu hủy/trả/đổi</h1>
+<p class="muted">Dữ liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }}</p>
+{% if loi %}<p class="notice bad">{{ loi }}</p>{% endif %}
+<div class="cards"><div class="card"><h2>Yêu cầu chờ duyệt</h2><strong>{{ so_cho_duyet }}</strong></div></div>
+<section class="panel"><div class="bang-cuon"><table><thead><tr><th>Mã yêu cầu</th><th>Mã đơn</th><th>Khách hàng</th><th>Loại</th><th>Lý do</th><th>Gửi lúc</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+{% for y in cac_yeu_cau %}<tr><td><a href="{% url 'm6:chi_tiet_yeu_cau' y.ma_yeu_cau %}">{{ y.ma_yeu_cau }}</a></td><td>{{ y.don_hang.ma_don }}</td><td>{{ y.don_hang.khach_hang.ten_cua_hang }}</td><td>{{ y.get_loai_display }}</td><td>{{ y.ly_do }}</td><td>{{ y.created_at|date:'H:i d/m/Y' }}</td>
+<td><span class="nhan {{ y.trang_thai|mau_trang_thai }}">{{ y.get_trang_thai_display }}</span>{% if y.pk in chua_van_don_doi %} <span class="nhan warn">Chưa lập vận đơn đổi</span>{% endif %}</td><td><a class="btn outline" href="{% url 'm6:chi_tiet_yeu_cau' y.ma_yeu_cau %}">{% if y.trang_thai == 'CHO_DUYET' %}Duyệt / Từ chối{% else %}Xem{% endif %}</a>{% if y.pk in con_de_nghi %} <a class="btn" href="{% url 'm6:chi_tiet_yeu_cau' y.ma_yeu_cau %}#lap-de-nghi-hoan">Lập đề nghị hoàn</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8">Không có yêu cầu.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+<h1>Chi phí</h1>
+<p class="muted">Số liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }}</p>
+<div class="bo-cuc-dat-hang"><div>
+<section class="panel"><h2>Khoản chi đã ghi</h2><div class="bang-cuon"><table><thead><tr><th>Ngày phát sinh</th><th>Loại chi phí</th><th>Mô tả</th><th class="so-tien">Số tiền</th><th>Người ghi</th><th></th></tr></thead><tbody>
+{% for r in cac_chi_phi %}<tr><td>{{ r.chi_phi.ngay_phat_sinh|date:'d/m/Y' }}</td><td>{{ r.chi_phi.get_loai_chi_phi_display }}</td><td>{{ r.chi_phi.mo_ta|default:'' }}</td><td class="so-tien">{{ r.chi_phi.so_tien|tien }}</td><td>{{ r.chi_phi.nhan_vien.ho_ten }}</td><td>{% if r.sua_duoc %}<a class="btn outline" href="{% url 'm5:sua_chi_phi' r.chi_phi.pk %}">Sửa</a> <a class="btn danger outline" href="{% url 'm5:huy_chi_phi' r.chi_phi.pk %}">Hủy</a>{% else %}<span class="muted">Hệ thống ghi</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6">Chưa có khoản chi.</td></tr>{% endfor %}</tbody></table></div></section>
+</div><aside><section class="panel"><h2>Ghi chi phí</h2>
+<form method="post" enctype="multipart/form-data" action="{% url 'm5:chi_phi' %}">{% csrf_token %}{{ form.non_field_errors }}
+{% for f in form %}<div class="truong">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endfor %}
+<button class="btn">Ghi chi phí</button></form></section></aside></div>
+{% endblock %}

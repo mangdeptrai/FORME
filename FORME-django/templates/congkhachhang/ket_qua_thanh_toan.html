@@ -1,0 +1,12 @@
+{% extends 'congkhachhang/layout.html' %}{% load forme %}{% block noi_dung %}
+<section class="panel"><h1>Kết quả thanh toán</h1>
+<p>Mã giao dịch: <strong>{{ giao_dich.ma_tham_chieu }}</strong> · Số tiền {{ giao_dich.so_tien|tien }}</p>
+<p>Trạng thái: <span class="nhan {{ giao_dich.trang_thai|mau_trang_thai }}">{{ giao_dich.get_trang_thai_display }}</span></p>
+{% if giao_dich.trang_thai == 'THANH_CONG' %}<p class="notice ok" role="status">Thanh toán thành công.{% if la_tra_no %} Số dư khoản phải thu còn {{ con_lai|tien }}.{% else %} Còn phải thu {{ con_lai|tien }}.{% endif %}</p>
+{% elif giao_dich.trang_thai == 'THAT_BAI' %}<p class="notice bad" role="alert">Thanh toán không thành công. Đơn giữ nguyên trạng thái.</p>
+{% elif giao_dich.trang_thai == 'CHO_XAC_MINH' %}<p class="notice warn" role="status">Chưa nhận được kết quả từ cổng thanh toán. Hệ thống sẽ đối soát lại.</p>
+{% elif giao_dich.trang_thai == 'CAN_DOI_SOAT' %}<p class="notice warn" role="status">Kết quả thanh toán cần Kế toán kiểm tra; chưa ghi nhận khoản thu.</p>{% endif %}
+<p>Đơn {{ don.ma_don }}: <span class="nhan {{ don.trang_thai|mau_trang_thai }}">{{ don.get_trang_thai_display }}</span></p>
+<p>{% if thu_lai %}<form method="post" action="{% url 'm5:thanh_toan_don' don.ma_don %}">{% csrf_token %}<button class="btn">Thanh toán ngay</button></form>{% endif %}
+<a class="btn outline" href="{% if la_tra_no %}/cong-no{% else %}{% url 'm3:chi_tiet_don' don.ma_don %}{% endif %}">{% if la_tra_no %}Công nợ{% else %}Xem chi tiết đơn{% endif %}</a></p>
+</section>{% endblock %}

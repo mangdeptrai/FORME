@@ -1,0 +1,39 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+{% include 'kho/tabs.html' %}<h1>Kiểm kê</h1>
+<p class="muted">Dữ liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }}</p>
+{% if loi %}<p class="notice bad">{{ loi }}</p>{% endif %}
+{% if not phieu %}
+{% if la_kho %}
+{% if de_nghi_kiem_ke %}<section class="panel"><h2>Đề nghị kiểm kê</h2><p class="muted">Đơn kho báo thiếu hoặc lệch khi xuất.</p><div class="bang-cuon"><table><thead><tr><th>Mã đơn</th><th>SKU thiếu/lệch</th></tr></thead><tbody>
+{% for d in de_nghi_kiem_ke %}<tr><td>{{ d.ma_don }}</td><td>{{ d.ly_do }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+<section class="panel"><h2>Lập phiếu kiểm kê</h2>
+<p>Chọn phạm vi SKU rồi bắt đầu lượt đếm. Hệ thống chụp tồn sổ sách; nhập, xuất của các SKU này phải chờ đến khi chốt số đếm. Còn phiếu nhập hoặc xuất chưa xác nhận thì hoàn tất phiếu trước khi chụp tồn.</p>
+<p class="muted">Các SKU của một phiếu dừng chung một lượt đếm; muốn dừng riêng một SKU thì lập phiếu chỉ gồm SKU đó.</p>
+<form method="post" action="{% url 'm4:kiem_ke' %}">{% csrf_token %}{{ form_lap.bien_the.errors }}
+<div class="bang-cuon"><table><thead><tr><th></th><th>SKU</th><th>Biến thể</th><th class="so-tien">Tồn thực tế</th><th class="so-tien">Tồn đã giữ</th><th class="so-tien">Giá vốn BQ</th></tr></thead><tbody>
+{% for t in cac_ton %}<tr><td><input type="checkbox" name="bien_the" value="{{ t.bien_the_id }}" id="kk-{{ t.bien_the_id }}"{% if t.bien_the_id in form_lap.bien_the.value or t.bien_the_id|stringformat:'s' in form_lap.bien_the.value %} checked{% endif %}></td><td><label for="kk-{{ t.bien_the_id }}">{{ t.bien_the.sku }}</label></td><td>{{ t.bien_the.san_pham.ten_san_pham }} · {{ t.bien_the.mau_sac }} · {{ t.bien_the.kich_thuoc }}</td><td class="so-tien">{{ t.ton_thuc_te }}</td><td class="so-tien">{{ t.ton_da_giu }}</td><td class="so-tien">{{ t.gia_von_binh_quan|tien }}</td></tr>
+{% endfor %}</tbody></table></div>
+<button class="btn">Bắt đầu đếm</button></form></section>
+{% endif %}
+<section class="panel"><h2>Phiếu kiểm kê</h2><div class="bang-cuon"><table><thead><tr><th>Số phiếu</th><th>Người lập</th><th>Lập lúc</th><th>Người duyệt</th><th>Trạng thái</th></tr></thead><tbody>
+{% for p in cac_phieu %}<tr><td><a href="{% url 'm4:phieu_kiem_ke' p.ma_phieu %}">{{ p.ma_phieu }}</a></td><td>{{ p.nguoi_lap.ho_ten }}</td><td>{{ p.created_at|date:'H:i d/m/Y' }}</td><td>{{ p.nguoi_duyet.ho_ten|default:'' }}</td><td><span class="nhan {{ p.trang_thai|mau_trang_thai:'phieu_kiem_ke' }}">{{ p.get_trang_thai_display }}</span></td></tr>
+{% empty %}<tr><td colspan="5">Chưa có phiếu kiểm kê.</td></tr>{% endfor %}</tbody></table></div></section>
+{% else %}
+<p><a href="{% url 'm4:kiem_ke' %}">Về danh sách phiếu kiểm kê</a></p>
+<p>Số phiếu <strong>{{ phieu.ma_phieu }}</strong> · Người lập {{ phieu.nguoi_lap.ho_ten }} · {{ phieu.created_at|date:'H:i d/m/Y' }}{% if phieu.nguoi_duyet %} · Người duyệt {{ phieu.nguoi_duyet.ho_ten }}{% endif %} · <span class="nhan {{ phieu.trang_thai|mau_trang_thai:'phieu_kiem_ke' }}">{{ phieu.get_trang_thai_display }}</span></p>
+{% if phieu.trang_thai == 'NHAP' and la_kho %}
+<section class="panel"><p>Đang đếm. Nhập tồn đếm thực tế từng SKU rồi chốt số đếm; sau khi chốt, SKU hoạt động lại và phiếu được gửi Kế toán duyệt.</p>
+<form method="post" action="{% url 'm4:chot_dem' phieu.ma_phieu %}">{% csrf_token %}{{ form_dem.non_field_errors }}
+<div class="bang-cuon"><table><thead><tr><th>SKU</th><th>Biến thể</th><th class="so-tien">Tồn sổ sách đã chụp</th><th>Tồn đếm</th></tr></thead><tbody>
+{% for r in cac_dong %}<tr><td>{{ r.dong.bien_the.sku }}</td><td>{{ r.dong.bien_the.san_pham.ten_san_pham }} · {{ r.dong.bien_the.mau_sac }} · {{ r.dong.bien_the.kich_thuoc }}</td><td class="so-tien">{{ r.dong.ton_so_sach }}</td><td>{{ r.o_dem }}{{ r.o_dem.errors }}</td></tr>{% endfor %}</tbody></table></div>
+<button class="btn">Chốt số đếm và gửi duyệt</button></form>
+<form method="post" action="{% url 'm4:dem_lai' phieu.ma_phieu %}">{% csrf_token %}<button class="btn outline">Hủy lượt đếm, chụp lại tồn</button></form></section>
+{% else %}
+<section class="panel"><div class="bang-cuon"><table><thead><tr><th>SKU</th><th>Biến thể</th><th class="so-tien">Tồn sổ sách</th><th class="so-tien">Tồn đếm</th><th class="so-tien">Chênh lệch</th><th class="so-tien">Giá trị chênh lệch</th><th class="so-tien">Tồn thực tế hiện tại</th></tr></thead><tbody>
+{% for r in cac_dong %}<tr><td>{{ r.dong.bien_the.sku }}</td><td>{{ r.dong.bien_the.san_pham.ten_san_pham }} · {{ r.dong.bien_the.mau_sac }} · {{ r.dong.bien_the.kich_thuoc }}</td><td class="so-tien">{{ r.dong.ton_so_sach }}</td><td class="so-tien">{% if phieu.trang_thai != 'NHAP' %}{{ r.dong.ton_thuc_dem }}{% endif %}</td><td class="so-tien">{% if phieu.trang_thai != 'NHAP' %}{{ r.chenh_lech }}{% endif %}</td><td class="so-tien">{% if phieu.trang_thai != 'NHAP' %}{{ r.gia_tri|tien }}{% endif %}</td><td class="so-tien">{{ r.ton.ton_thuc_te }}</td></tr>{% endfor %}</tbody></table></div>
+{% if phieu.trang_thai == 'CHO_DUYET' and la_ke_toan %}
+<form method="post" action="{% url 'm4:duyet_kiem_ke' phieu.ma_phieu %}">{% csrf_token %}<p>Duyệt: tồn thực tế mới = tồn thực tế hiện tại + chênh lệch.</p><button class="btn">Duyệt</button></form>
+<form method="post" action="{% url 'm4:tu_choi_kiem_ke' phieu.ma_phieu %}" onsubmit="return confirm('Từ chối phiếu kiểm kê?')">{% csrf_token %}<div class="truong">{{ form_tu_choi.ly_do.label_tag }}{{ form_tu_choi.ly_do }}{{ form_tu_choi.ly_do.errors }}</div><button class="btn danger">Từ chối</button></form>
+{% elif phieu.trang_thai == 'TU_CHOI' and la_kho %}<p>Phiếu bị trả về để đếm lại. <a class="btn outline" href="{% url 'm4:kiem_ke' %}?{% for r in cac_dong %}sku={{ r.dong.bien_the_id }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">Đếm lại (lập phiếu cùng phạm vi SKU)</a></p>{% endif %}
+</section>{% endif %}{% endif %}
+{% endblock %}

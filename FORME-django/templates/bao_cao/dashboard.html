@@ -1,0 +1,29 @@
+{% extends 'trangquantri/layout.html' %}{% load forme l10n %}{% block noi_dung %}
+<div class="dau-dashboard"><div><div class="v25-eyebrow">TỔNG QUAN KINH DOANH</div><h1>Dashboard{% if chi_so %} – {{ chi_so.nhan_ky }}{% endif %}</h1>
+</div>
+<div>{% if chi_so %}<span class="muted">Dữ liệu tại {{ chi_so.lap_luc|date:'H:i d/m/Y' }} ·</span> {% endif %}<a class="btn outline" href="?{{ chuoi_ky }}">Làm mới</a></div></div>
+{% if ghi_chu %}<p class="notice warn" role="status">{{ ghi_chu }}</p>{% endif %}
+<form method="get" class="luoi-form">{% for f in form %}<div class="truong"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}<div class="truong"><label>&nbsp;</label><button class="btn">Xem</button></div></form>
+{% if chi_so %}
+{% for c in chi_so.canh_bao %}<p class="notice warn">{{ c }}</p>{% endfor %}
+<div class="the-chi-so">
+<a class="the" data-chi-so="doanh_thu_thuan" href="{% url 'm7:bao_cao' 'ket-qua-kinh-doanh' %}?{{ chuoi_ky }}"><span class="muted"><i class="v25-mini-icon" aria-hidden="true">₫</i>Doanh thu thuần</span><strong>{{ chi_so.doanh_thu_thuan|rut_gon }}</strong><small class="so-day-du">{{ chi_so.doanh_thu_thuan|tien }}</small></a>
+<a class="the" data-chi-so="loi_nhuan_gop" href="{% url 'm7:bao_cao' 'ket-qua-kinh-doanh' %}?{{ chuoi_ky }}"><span class="muted"><i class="v25-mini-icon" aria-hidden="true">↗</i>Lợi nhuận gộp</span><strong>{{ chi_so.loi_nhuan_gop|rut_gon }}</strong><small class="so-day-du">{{ chi_so.loi_nhuan_gop|tien }}</small></a>
+<a class="the" data-chi-so="ket_qua" href="{% url 'm7:bao_cao' 'ket-qua-kinh-doanh' %}?{{ chuoi_ky }}"><span class="muted"><i class="v25-mini-icon" aria-hidden="true">▤</i>Kết quả kinh doanh</span><strong>{{ chi_so.ket_qua|rut_gon }}</strong><small class="so-day-du">{{ chi_so.ket_qua|tien }}</small></a>
+<a class="the" data-chi-so="tong_du_no" href="{% url 'm7:bao_cao' 'cong-no' %}?ngay_chot={{ chi_so.ngay_chot|date:'Y-m-d' }}"><span class="muted"><i class="v25-mini-icon" aria-hidden="true">₫</i>Tổng dư nợ</span><strong>{{ chi_so.tong_du_no|rut_gon }}</strong><small class="so-day-du">{{ chi_so.tong_du_no|tien }}</small></a>
+<a class="the" data-chi-so="no_qua_han" href="{% url 'm7:bao_cao' 'cong-no' %}?ngay_chot={{ chi_so.ngay_chot|date:'Y-m-d' }}"><span class="muted"><i class="v25-mini-icon" aria-hidden="true">!</i>Nợ quá hạn</span><strong class="chu-bad">{{ chi_so.no_qua_han|rut_gon }}</strong><small class="so-day-du">{{ chi_so.no_qua_han|tien }}</small></a>
+<a class="the" data-chi-so="gia_tri_ton" href="{% url 'm7:bao_cao' 'ton-kho' %}?ngay_chot={{ chi_so.ngay_chot|date:'Y-m-d' }}"><span class="muted"><i class="v25-mini-icon" aria-hidden="true">▣</i>Giá trị tồn kho</span><strong>{{ chi_so.gia_tri_ton|rut_gon }}</strong><small class="so-day-du">{{ chi_so.gia_tri_ton|tien }}</small></a>
+</div>
+<div class="luoi-dashboard">
+<section class="panel"><h2>{{ chi_so.bieu_do.nhan }}</h2><p class="muted">Đơn vị: triệu đồng · Chọn điểm để xem giá trị.</p><div class="v25-chart" id="v25-revenue"></div><div class="bieu-do-cot">
+{% for c in chi_so.bieu_do.cot %}<div class="cot-bieu-do" title="{{ c.v|tien }}"><span class="gia-tri" data-value="{{ c.v|unlocalize }}">{{ c.v|trieu }}</span><span class="thanh{% if c.v < 0 %} am{% endif %}" style="height:{{ c.ty_le }}%"></span><span class="nhan-cot">{{ c.nhan }}</span></div>{% endfor %}
+</div><p><a href="{% url 'm7:bao_cao' 'doanh-thu' %}?nhom=thang">Báo cáo doanh thu</a></p></section>
+<section class="panel"><h2>Đơn theo trạng thái</h2><p class="muted">Phân bố theo trạng thái · Chọn mục để xem chi tiết.</p><div class="v25-chart" id="v25-orders"></div><table><tbody>
+{% for t in chi_so.trang_thai %}<tr data-trang-thai="{{ t.ma }}"><td>{{ t.ten }}{% if t.ma == 'HOAN_THANH' %} ({% if form.cleaned_data.loai_ky == 'quy' %}quý{% elif form.cleaned_data.loai_ky == 'nam' %}năm{% else %}tháng{% endif %}){% endif %}</td><td class="so-tien{% if t.ma == 'CHO_XU_LY_NGOAI_LE' and t.so_don %} chu-bad{% endif %}">{{ t.so_don }}</td></tr>{% endfor %}
+</tbody></table></section>
+</div>
+<section class="panel"><h2>Top sản phẩm</h2><table><thead><tr><th>Sản phẩm</th><th class="so-tien">Doanh thu thuần</th></tr></thead><tbody>
+{% for s in chi_so.top_san_pham %}<tr><td>{{ s.ten }}</td><td class="so-tien">{{ s.doanh_thu_thuan|tien }}</td></tr>{% empty %}<tr><td colspan="2">Không có dữ liệu trong kỳ; các chỉ tiêu bằng 0.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endif %}
+{% endblock %}

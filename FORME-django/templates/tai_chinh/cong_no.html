@@ -1,0 +1,28 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+<h1>Công nợ khách hàng{% if khach %} – {{ khach.ten_cua_hang }} (Hạng {{ hang.ten_hang }}){% endif %}</h1>
+<p class="muted">Số liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }}</p>
+<form method="get" action="{% url 'm5:cong_no' %}" class="o-quet"><label for="id_khach">Khách hàng</label><select id="id_khach" name="khach">{% for k in cac_khach %}<option value="{{ k.pk }}"{% if khach and k.pk == khach.pk %} selected{% endif %}>{{ k.ten_cua_hang }}</option>{% endfor %}</select>
+<label for="id_loc">Lọc</label><select id="id_loc" name="loc">{% for ma, nhan in cac_bo_loc %}<option value="{{ ma }}"{% if ma == bo_loc %} selected{% endif %}>{{ nhan }}</option>{% endfor %}</select>
+<span>Kỳ (ngày đến hạn)</span><label for="{{ form_ky.thang.id_for_label }}">Tháng</label>{{ form_ky.thang }}<label for="{{ form_ky.nam.id_for_label }}">Năm</label>{{ form_ky.nam }}<button class="btn outline">Xem</button></form>
+{% for f in form_ky %}{% for e in f.errors %}<p class="notice bad" role="alert">{{ f.label }}: {{ e }}</p>{% endfor %}{% endfor %}{% for e in form_ky.non_field_errors %}<p class="notice bad" role="alert">{{ e }}</p>{% endfor %}
+{% if ky_nhan %}<p class="muted" data-ky="{{ ky_nhan }}">Kỳ: {{ ky_nhan }} (khoản có ngày đến hạn trong kỳ)</p>{% endif %}
+{% if khach %}
+<div class="cards">
+<div class="card"><h2>Hạn mức</h2><strong>{{ han_muc|tien }}</strong></div>
+<div class="card"><h2>Dư nợ phải thu</h2><strong>{{ du_no|tien }}</strong></div>
+<div class="card"><h2>Cam kết mua chịu</h2><strong>{{ cam_ket|tien }}</strong></div>
+<div class="card"><h2>Hạn mức còn khả dụng</h2><strong>{{ con_kha_dung|tien }}</strong></div>
+</div>
+{% for r in cac_khoan %}{% if r.khong_khop %}<p class="notice warn" role="alert">Dữ liệu không khớp ở đơn {{ r.khoan.don_hang.ma_don }}: tổng thu {{ r.da_thu|tien }}{% if r.dieu_chinh %} và điều chỉnh trả hàng {{ r.dieu_chinh|tien }}{% endif %} lớn hơn số phải thu {{ r.khoan.so_tien_goc|tien }}. Không tự sửa số dư.</p>{% endif %}{% endfor %}
+<section class="panel"><h2>Khoản phải thu</h2><p><a class="btn outline" href="{% url 'm5:nhac_no' khach.pk %}{% if tham_so %}?{{ tham_so }}{% endif %}">Xuất danh sách nhắc nợ</a></p>
+<div class="bang-cuon"><table><thead><tr><th>Đơn</th><th>Ngày ghi nhận</th><th>Ngày đến hạn</th><th class="so-tien">Số gốc</th><th class="so-tien">Đã thu</th><th class="so-tien">Số dư</th><th>Trạng thái</th><th class="so-tien">Số ngày quá hạn</th><th></th></tr></thead><tbody>
+{% for r in cac_khoan %}<tr><td>{{ r.khoan.don_hang.ma_don }}</td><td>{{ r.khoan.ngay_ghi_nhan|date:'d/m/Y' }}</td><td>{{ r.khoan.ngay_den_han|date:'d/m/Y' }}</td><td class="so-tien">{{ r.khoan.so_tien_goc|tien }}</td><td class="so-tien">{{ r.da_thu|tien }}</td><td class="so-tien">{{ r.khoan.so_du|tien }}</td>
+<td>{% if r.qua_han %}<span class="nhan bad">Quá hạn {{ r.so_ngay_qua_han }} ngày</span>{% else %}<span class="nhan {{ r.khoan.trang_thai|mau_trang_thai:'khoan_phai_thu' }}">{{ r.khoan.get_trang_thai_display }}</span>{% endif %}</td>
+<td class="so-tien">{{ r.so_ngay_qua_han }}</td><td>{% if r.khoan.so_du > 0 %}<a href="{% url 'm5:ghi_thu' %}?doi_tuong=KHOAN_PHAI_THU-{{ r.khoan.pk }}">Ghi thu</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="9">Không có khoản phải thu.</td></tr>{% endfor %}</tbody></table></div></section>
+{% else %}
+<section class="panel"><h2>Khách hàng</h2><div class="bang-cuon"><table><thead><tr><th>Khách hàng</th><th>Hạng</th><th class="so-tien">Hạn mức</th><th class="so-tien">Dư nợ phải thu</th><th class="so-tien">Cam kết mua chịu</th><th class="so-tien">Hạn mức còn khả dụng</th><th></th></tr></thead><tbody>
+{% for t in tong_hop %}<tr><td>{{ t.khach.ten_cua_hang }}</td><td>{{ t.hang.ten_hang }}</td><td class="so-tien">{{ t.han_muc|tien }}</td><td class="so-tien">{{ t.du_no|tien }}</td><td class="so-tien">{{ t.cam_ket|tien }}</td><td class="so-tien">{{ t.con_kha_dung|tien }}</td><td><a href="{% url 'm5:cong_no_khach' t.khach.pk %}">Xem</a></td></tr>
+{% empty %}<tr><td colspan="7">Chưa có khách hàng.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+{% endblock %}

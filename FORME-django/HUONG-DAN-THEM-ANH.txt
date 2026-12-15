@@ -1,0 +1,3 @@
+Giải nén ZIP rồi chép hai thư mục m3_ban_hang và static vào thư mục FORME-django có manage.py.
+Khi Windows hỏi thay tệp dieu_khien.py, chọn Replace. Khởi động lại runserver rồi tải lại trang /san-pham.
+Ảnh mẫu tự gắn theo mã QUAN-K và AO-A. Ảnh tải lên từ trang quản trị được ưu tiên.

@@ -1,0 +1,17 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+{% include 'ban_hang/tabs.html' %}
+<h1>Hàng đợi bán hàng – Giao hàng</h1>
+<p class="muted">Dữ liệu tại {{ du_lieu_luc|date:'H:i d/m/Y' }}</p>
+<section class="panel"><h2>Đã xuất kho</h2><div class="bang-cuon"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Thanh toán</th><th class="so-tien">Tổng</th><th>Vận đơn</th><th></th></tr></thead><tbody>
+{% for r in cac_don_da_xuat %}<tr><td>{{ r.don.ma_don }}</td><td>{{ r.don.khach_hang.ten_cua_hang }}</td><td>{{ r.don.get_hinh_thuc_tt_display }}</td><td class="so-tien">{{ r.don.tong_thanh_toan|tien }}</td>
+<td>{% if r.van_don %}{{ r.van_don.ma_van_don }} <span class="nhan {{ r.van_don.trang_thai|mau_trang_thai:'van_don' }}">{{ r.van_don.get_trang_thai_display }}</span>{% else %}—{% endif %}</td>
+<td>{% if not r.van_don %}{% if don_thu_cong == r.don.pk %}<form method="post" action="{% url 'm4:tao_van_don' r.don.pk %}">{% csrf_token %}{{ form_thu_cong.ma_van_don.label_tag }}{{ form_thu_cong.ma_van_don }}{{ form_thu_cong.ma_van_don.errors }}<button class="btn">Nhập mã vận đơn thủ công</button></form>{% else %}<form method="post" action="{% url 'm4:tao_van_don' r.don.pk %}">{% csrf_token %}<button class="btn">Tạo vận đơn</button></form>{% endif %}
+{% else %}<form method="post" action="{% url 'm4:ban_giao' r.don.pk %}">{% csrf_token %}<button class="btn">Xác nhận bàn giao</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6">Không có đơn Đã xuất kho.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><h2>Đang giao</h2><div class="bang-cuon"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Vận đơn</th><th>Trạng thái giao</th><th>Ngày bàn giao</th><th>Cập nhật thủ công</th></tr></thead><tbody>
+{% for r in cac_don_dang_giao %}<tr><td>{{ r.don.ma_don }}</td><td>{{ r.don.khach_hang.ten_cua_hang }}</td><td>{{ r.van_don.ma_van_don }} · {{ r.van_don.don_vi_van_chuyen }}</td><td><span class="nhan {{ r.van_don.trang_thai|mau_trang_thai:'van_don' }}">{{ r.van_don.get_trang_thai_display }}</span></td><td>{{ r.van_don.ngay_ban_giao|date:'H:i d/m/Y' }}</td>
+<td><details{% if don_cap_nhat == r.don.pk %} open{% endif %}><summary>Cập nhật thủ công</summary><form method="post" action="{% url 'm4:cap_nhat_thu_cong' r.don.pk %}">{% csrf_token %}{{ r.form.ma_van_don }}{% for f in r.form.visible_fields %}<div class="truong">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endfor %}
+<button class="btn outline">Cập nhật thủ công</button></form></details></td></tr>
+{% empty %}<tr><td colspan="6">Không có đơn Đang giao.</td></tr>{% endfor %}</tbody></table></div></section>
+<p class="notice warn">Trạng thái giao do đơn vị vận chuyển cập nhật; chỉ cập nhật thủ công khi không đồng bộ được, kèm bằng chứng và lý do.</p>
+{% endblock %}

@@ -1,0 +1,8 @@
+<nav class="tabs" aria-label="Kho">{% if la_ke_toan %}
+<a href="{% url 'm4:kiem_ke' %}" aria-current="page">Kiểm kê</a>{% else %}
+<a href="{% url 'm4:xuat_kho' %}"{% if tab_kho == 'xuat' %} aria-current="page"{% endif %}>Xuất kho</a>
+<a href="{% url 'm4:nhap_kho' %}"{% if tab_kho == 'nhap' %} aria-current="page"{% endif %}>Nhập thành phẩm</a>
+<a href="{% url 'm4:nhan_hang' %}"{% if tab_kho == 'nhan_hang' %} aria-current="page"{% endif %}>Nhận hàng trả/hoàn</a>
+<a href="{% url 'm4:kiem_ke' %}"{% if tab_kho == 'kiem_ke' %} aria-current="page"{% endif %}>Kiểm kê</a>
+<a href="{% url 'm4:tra_cuu_ton' %}"{% if tab_kho == 'ton' %} aria-current="page"{% endif %}>Tra cứu tồn</a>{% endif %}
+</nav>

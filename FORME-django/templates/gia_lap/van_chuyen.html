@@ -1,0 +1,14 @@
+{% load static forme %}<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giả lập đơn vị vận chuyển</title><link rel="stylesheet" href="{% static 'css/forme.css' %}"><link rel="stylesheet" href="{% static 'css/forme-noi-bo-v25.css' %}"></head>
+<body class="forme-noi-bo v25-standalone"><main class="noi-dung">
+<h1>Giả lập đơn vị vận chuyển</h1>
+<p class="notice warn">Chọn trạng thái giao hàng để mô phỏng.</p>
+{% for m in messages %}<p class="notice {% if m.level_tag == 'error' %}bad{% else %}ok{% endif %}" role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ m }}</p>{% endfor %}
+{% if da_bat_loi %}<p class="notice ok" role="status">Đã bật lỗi kết nối: lần tạo vận đơn kế tiếp sẽ báo lỗi.</p>{% endif %}
+<form method="post" action="{% url 'gia_lap:loi_ket_noi' %}">{% csrf_token %}<button class="btn outline">Lỗi kết nối khi tạo vận đơn</button></form>
+<section class="panel"><div class="bang-cuon"><table><thead><tr><th>Mã vận đơn</th><th>Đơn hàng</th><th>Trạng thái</th><th>Gửi cập nhật</th></tr></thead><tbody>
+{% for r in cac_van_don %}<tr><td>{{ r.van_don.ma_van_don }}</td><td>{{ r.van_don.don_hang.ma_don|default:'—' }}</td><td><span class="nhan {{ r.van_don.trang_thai|mau_trang_thai:'van_don' }}">{{ r.van_don.get_trang_thai_display }}</span></td>
+<td class="hanh-dong">{% for n in r.cac_nut %}<form method="post" action="{% url 'tich_hop:webhook_van_chuyen' %}"><input type="hidden" name="ma_van_don" value="{{ r.van_don.ma_van_don }}"><input type="hidden" name="trang_thai" value="{{ n.trang_thai }}"><input type="hidden" name="chu_ky" value="{{ n.chu_ky }}"><input type="hidden" name="quay_lai" value="1"><button class="btn outline">{{ n.nhan }}</button></form>{% endfor %}</td></tr>
+{% empty %}<tr><td colspan="4">Chưa có vận đơn.</td></tr>{% endfor %}</tbody></table></div></section>
+</main></body></html>

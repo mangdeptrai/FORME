@@ -1,0 +1,38 @@
+{% extends layout %}
+{% block noi_dung %}
+<h1>Thông báo</h1>
+<section class="panel">
+  <h2>Cập nhật đơn hàng</h2>
+  <ul>
+    {% for su_kien in lich_su %}
+      <li>
+        {% if la_khach %}
+          <a href="{% url 'm3:chi_tiet_don' su_kien.don_hang.ma_don %}">{{ su_kien.don_hang.ma_don }}</a>
+        {% else %}
+          <a href="{% url 'm3:chi_tiet_ngoai_le' su_kien.don_hang.ma_don %}">{{ su_kien.don_hang.ma_don }}</a>
+        {% endif %}
+        · {{ su_kien.get_trang_thai_moi_display }} · {{ su_kien.thoi_diem|date:"H:i d/m/Y" }}
+      </li>
+    {% empty %}
+      <li>Chưa có cập nhật đơn hàng.</li>
+    {% endfor %}
+  </ul>
+</section>
+<section class="panel">
+  <h2>Yêu cầu hủy, trả, đổi</h2>
+  <ul>
+    {% for yc in yeu_cau %}
+      <li>
+        {% if la_khach %}
+          <a href="{% url 'm3:chi_tiet_don' yc.don_hang.ma_don %}">{{ yc.ma_yeu_cau }}</a>
+        {% else %}
+          <a href="{% url 'm6:chi_tiet_yeu_cau' yc.ma_yeu_cau %}">{{ yc.ma_yeu_cau }}</a>
+        {% endif %}
+        · {{ yc.get_loai_display }} · {{ yc.get_trang_thai_display }}
+      </li>
+    {% empty %}
+      <li>Chưa có cập nhật yêu cầu.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

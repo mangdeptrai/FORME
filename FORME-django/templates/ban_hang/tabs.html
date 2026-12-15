@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Hàng đợi bán hàng">
+<a href="{% url 'm3:ngoai_le' %}"{% if tab_ban_hang == 'ngoai_le' %} aria-current="page"{% endif %}>Đơn ngoại lệ</a>
+<a href="{% url 'm4:giao_hang' %}"{% if tab_ban_hang == 'giao_hang' %} aria-current="page"{% endif %}>Giao hàng</a>
+<a href="{% url 'm6:yeu_cau' %}"{% if tab_ban_hang == 'yeu_cau' %} aria-current="page"{% endif %}>Yêu cầu hủy/trả/đổi</a>
+</nav>

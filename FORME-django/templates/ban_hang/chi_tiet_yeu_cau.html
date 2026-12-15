@@ -1,0 +1,50 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+{% include 'ban_hang/tabs.html' with tab_ban_hang='yeu_cau' %}
+<div class="dau-don-hang"><h1>Yêu cầu {{ yc.ma_yeu_cau }} – {{ yc.get_loai_display }}</h1><span class="nhan {{ yc.trang_thai|mau_trang_thai }}">{{ yc.get_trang_thai_display }}</span></div>
+<p class="muted"><a href="{% url 'm6:yeu_cau' %}">Về danh sách yêu cầu</a></p>
+{% if loi %}<p class="notice bad">{{ loi }}</p>{% endif %}
+<section class="panel"><h2>Thông tin yêu cầu</h2><dl class="thong-tin">
+<dt>Đơn hàng</dt><dd>{{ don.ma_don }} – {{ don.khach_hang.ten_cua_hang }} · <span class="nhan {{ don.trang_thai|mau_trang_thai }}">{{ don.get_trang_thai_display }}</span></dd>
+<dt>Gửi lúc</dt><dd>{{ yc.created_at|date:'H:i d/m/Y' }}</dd>
+<dt>Lý do của khách</dt><dd>{{ yc.ly_do }}</dd>
+<dt>Hình thức thanh toán</dt><dd>{{ don.get_hinh_thuc_tt_display }} · Tổng {{ don.tong_thanh_toan|tien }}</dd>
+<dt>Số đã thu</dt><dd>{{ da_thu|tien }}</dd>
+{% if yc.nguoi_xu_ly %}<dt>Người xử lý</dt><dd>{{ yc.nguoi_xu_ly.ho_ten }}</dd>{% endif %}
+{% if nghia_vu_hoan is not None %}<dt>Nghĩa vụ hoàn</dt><dd>{{ nghia_vu_hoan|tien }}</dd>{% endif %}</dl>
+{% if yc.loai == 'HUY' %}<p class="muted">Yêu cầu hủy áp dụng cho toàn bộ đơn, không có dòng chi tiết.</p>{% else %}<p>Ngày giao thành công {{ don.ngay_giao_thanh_cong|date:'H:i d/m/Y' }} · hạn đổi trả {{ han_tra_doi|date:'H:i d/m/Y' }} · {% if trong_han %}yêu cầu gửi trong hạn (hạn xét tại thời điểm gửi){% else %}yêu cầu gửi quá hạn{% endif %}</p>
+<div class="bang-cuon"><table><thead><tr><th>SKU</th>{% if yc.loai == 'DOI' %}<th>Biến thể mới</th>{% endif %}<th class="so-tien">SL yêu cầu</th><th class="so-tien">Đơn giá</th><th class="so-tien">Đạt</th><th class="so-tien">Lỗi SX</th><th class="so-tien">Không chấp nhận</th><th class="so-tien">Giá vốn gốc</th></tr></thead><tbody>{% for d in cac_dong %}<tr><td>{{ d.chi_tiet_don_hang.bien_the.sku }}</td>{% if yc.loai == 'DOI' %}<td>{{ d.bien_the_doi.sku|default:'—' }}</td>{% endif %}<td class="so-tien">{{ d.so_luong_yeu_cau }}</td><td class="so-tien">{{ d.chi_tiet_don_hang.don_gia_si|tien }}</td><td class="so-tien">{{ d.so_luong_dat }}</td><td class="so-tien">{{ d.so_luong_loi_sx }}</td><td class="so-tien">{{ d.so_luong_khong_nhan }}</td><td class="so-tien">{% if d.gia_von_don_vi is not None %}{{ d.gia_von_don_vi|tien }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if cac_anh %}<p>Ảnh bằng chứng: {% for a in cac_anh %}<a href="{% url 'm6:anh_bang_chung' yc.ma_yeu_cau a %}">Ảnh {{ forloop.counter }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% if but_toan_tra %}<p>Đã chốt {{ but_toan_tra.ngay_ghi_nhan|date:'d/m/Y' }}: hàng bán bị trả lại {{ but_toan_tra.hang_tra_lai|tien }} · giá vốn đảo {{ but_toan_tra.gia_von|tien }} · giảm công nợ {{ but_toan_tra.giam_cong_no|tien }}</p>{% endif %}{% endif %}</section>
+{% if yc.loai == 'DOI' and yc.trang_thai != 'CHO_DUYET' %}<section class="panel"><h2>Đổi hàng</h2>
+{% if cac_giu_doi %}<p>Hàng thay thế: {% for g in cac_giu_doi %}{{ g.bien_the.sku }} × {{ g.so_luong }} ({{ g.get_trang_thai_display }}){% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% if phieu_xuat_doi %}<p>Phiếu xuất đổi {{ phieu_xuat_doi.ma_phieu }} · giá vốn hàng mới {{ phieu_xuat_doi.tong_gia_von|tien }}{% if but_toan_doi %} · DOI_HANG giá vốn {{ but_toan_doi.gia_von|tien }}{% endif %}</p>{% endif %}
+{% if yc.trang_thai == 'DANG_GIAO_DOI' %}{% if not van_don_doi %}<p class="muted">Lập vận đơn đổi: không tính phí, giao tới địa chỉ nhận của đơn ({{ don.dia_chi_nhan }}).</p>
+<form method="post" action="{% url 'm6:tao_van_don_doi' yc.ma_yeu_cau %}">{% csrf_token %}<button class="btn">Tạo vận đơn</button></form>
+{% if ket_noi %}<form method="post" action="{% url 'm6:tao_van_don_doi' yc.ma_yeu_cau %}">{% csrf_token %}<div class="truong">{{ form_van_don.ma_van_don.label_tag }}{{ form_van_don.ma_van_don }}</div><button class="btn outline">Lưu mã vận đơn</button></form>{% endif %}
+{% elif van_don_doi.trang_thai == 'DA_TAO' %}<p>Vận đơn đổi {{ van_don_doi.ma_van_don }} ({{ van_don_doi.get_trang_thai_display }}).</p><form method="post" action="{% url 'm6:ban_giao_doi' yc.ma_yeu_cau %}">{% csrf_token %}<button class="btn">Bàn giao vận chuyển</button></form>{% endif %}{% endif %}
+{% if van_don_doi and van_don_doi.trang_thai != 'DA_TAO' %}<p>Vận đơn đổi {{ van_don_doi.ma_van_don }}: {{ van_don_doi.get_trang_thai_display }}</p>{% endif %}
+{% for l in lenh_thu_hoi %}<p>Lệnh thu hồi hàng đổi {{ l.ma_phieu }} ({{ l.get_trang_thai_display }}).</p>{% endfor %}</section>{% endif %}
+{% if yc.loai == 'DOI' and yc.trang_thai == 'CHO_NHAN_HANG' %}<section class="panel"><h2>Chuyển sang trả hàng</h2><p class="muted">Khách đồng ý chuyển sang trả (NV đã liên hệ khách): giải phóng hàng thay thế đã giữ, xử lý như trả hàng.</p>
+<form method="post" action="{% url 'm6:chuyen_sang_tra_yeu_cau' yc.ma_yeu_cau %}">{% csrf_token %}<button class="btn outline">Khách đồng ý chuyển sang trả</button></form></section>{% endif %}
+{% if yc.trang_thai == 'CHO_NHAN_HANG' and yc.loai != 'HUY' %}<section class="panel"><h2>Đóng phần thiếu</h2><p class="muted">Kho đang nhận hàng {% if yc.loai == 'DOI' %}cũ khách gửi đổi; chưa chốt lượng được đổi{% else %}trả; chưa chốt giá trị trả, công nợ, nghĩa vụ hoàn{% endif %}. Khách không gửi tiếp trong 7 ngày thì đóng phần thiếu: phần chưa nhận coi như không trả.</p>
+{% if duoc_dong_thieu %}<form method="post" action="{% url 'm6:dong_phan_thieu_yeu_cau' yc.ma_yeu_cau %}">{% csrf_token %}<button class="btn">Đóng phần thiếu</button></form>{% else %}<p>Được đóng phần thiếu từ {{ han_dong_thieu|date:'H:i d/m/Y' }}.</p>{% endif %}</section>{% endif %}
+{% if yc.trang_thai == 'CHO_DUYET' %}<section class="panel"><h2>Xét duyệt</h2>
+{% if yc.loai == 'TRA' %}{% if trong_han and don.trang_thai == 'HOAN_THANH' %}<p class="muted">Duyệt trả: tạo lệnh nhận hàng cho kho; chốt giá trị trả một lần khi kho nhận đủ hoặc đóng phần thiếu, còn tiền phải hoàn thì tự lập đề nghị hoàn chờ Kế toán duyệt.</p>
+<form method="post" action="{% url 'm6:duyet_yeu_cau' yc.ma_yeu_cau %}">{% csrf_token %}<button class="btn">Duyệt</button></form>
+{% else %}<p class="notice warn">Yêu cầu không đúng điều kiện trả hàng: chọn Từ chối và nhập lý do.</p>{% endif %}
+{% elif yc.loai == 'DOI' %}{% if trong_han and don.trang_thai == 'HOAN_THANH' %}<p class="muted">Duyệt đổi: giữ hàng thay thế (không có hạn giữ) và tạo lệnh nhận hàng cũ cho kho; chỉ duyệt một phần thì giảm số lượng duyệt.</p>
+<form method="post" action="{% url 'm6:duyet_yeu_cau' yc.ma_yeu_cau %}">{% csrf_token %}{% for r in cac_dong_duyet %}<div class="truong"><label for="{{ r.o.id_for_label }}">Số lượng duyệt đổi {{ r.d.chi_tiet_don_hang.bien_the.sku }} → {{ r.d.bien_the_doi.sku }}</label>{{ r.o }}{{ r.o.errors }}</div>{% endfor %}<button class="btn">Duyệt</button></form>
+<form method="post" action="{% url 'm6:chuyen_sang_tra_yeu_cau' yc.ma_yeu_cau %}">{% csrf_token %}<p class="muted">Biến thể mới không đủ tồn để giữ: NV đề nghị khách chuyển sang trả hàng; khách đồng ý thì xử lý như trả hàng.</p><button class="btn outline">Khách đồng ý chuyển sang trả</button></form>
+{% else %}<p class="notice warn">Yêu cầu không đúng điều kiện đổi hàng: chọn Từ chối và nhập lý do.</p>{% endif %}
+{% elif chua_ban_giao %}<p class="muted">Duyệt hủy: giải phóng hàng giữ và cam kết, đơn chuyển Đã hủy; đơn đã thu tiền thì lập đề nghị hoàn tiền chờ Kế toán duyệt.</p>
+<form method="post" action="{% url 'm6:duyet_yeu_cau' yc.ma_yeu_cau %}">{% csrf_token %}<button class="btn">Duyệt</button></form>
+{% elif don_da_huy %}<p class="notice warn">Đơn đã hủy – chọn Từ chối</p>
+{% else %}<p class="notice warn">Đơn đã bàn giao vận chuyển hoặc không còn được hủy: chọn Từ chối và nhập lý do.</p>{% endif %}
+<form id="tu-choi" method="post" action="{% url 'm6:tu_choi_yeu_cau' yc.ma_yeu_cau %}" class="panel">{% csrf_token %}<h3>Từ chối</h3>
+<div class="truong">{{ form_tu_choi.ly_do.label_tag }}{{ form_tu_choi.ly_do }}{{ form_tu_choi.ly_do.errors }}</div><button class="btn danger">Từ chối</button></form></section>{% endif %}
+{% if yc.trang_thai == 'CHO_HOAN_TIEN' or cac_de_nghi %}<section class="panel"><h2>Đề nghị hoàn tiền</h2>
+{% if yc.trang_thai == 'CHO_HOAN_TIEN' and con_duoc_de_nghi %}<form id="lap-de-nghi-hoan" method="post" action="{% url 'm6:lap_de_nghi_hoan_yeu_cau' yc.ma_yeu_cau %}">{% csrf_token %}<h3>Lập đề nghị hoàn</h3><p class="muted">Nghĩa vụ hoàn còn chưa được đề nghị: {{ con_duoc_de_nghi|tien }}.</p>{{ form_hoan.non_field_errors }}
+<div class="truong">{{ form_hoan.so_tien.label_tag }}{{ form_hoan.so_tien }}{{ form_hoan.so_tien.errors }}</div><button class="btn">Lập đề nghị hoàn</button></form>{% endif %}
+{% if cac_de_nghi %}<div class="bang-cuon"><table><thead><tr><th>Đề nghị</th><th>Nguồn phát sinh</th><th class="so-tien">Số tiền</th><th>Người lập</th><th>Trạng thái</th></tr></thead><tbody>{% for d in cac_de_nghi %}<tr><td>#{{ d.pk }} · {{ d.created_at|date:'H:i d/m/Y' }}</td><td>{{ d.get_nguon_phat_sinh_display }}</td><td class="so-tien">{{ d.so_tien|tien }}</td><td>{{ d.nguoi_lap.ho_ten }}</td><td><span class="nhan {{ d.trang_thai|mau_trang_thai:'de_nghi_hoan_tien' }}">{{ d.get_trang_thai_display }}</span></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>{% endif %}
+{% endblock %}

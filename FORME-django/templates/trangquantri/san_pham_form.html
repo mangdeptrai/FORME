@@ -1,0 +1,46 @@
+{% extends 'trangquantri/layout.html' %}
+{% block noi_dung %}
+{% include 'trangquantri/quan_tri_tabs.html' %}
+<section class="panel">
+  <div class="dau-muc"><h1>{% if san_pham %}Sửa sản phẩm {{ san_pham.ma_san_pham }}{% else %}Thêm sản phẩm{% endif %}</h1><a href="{% url 'm2:san_pham' %}">Về danh sách</a></div>
+  {% if not co_bang_gia %}<p class="notice warn">Chưa có bảng giá hiệu lực; sản phẩm chưa được bán. Khai báo MOQ trong mục Bảng giá.</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" id="form-san-pham">
+    {% csrf_token %}{{ form.non_field_errors }}
+    <div class="luoi-form">{% for field in form %}{% include 'thanh_phan/truong_form.html' with truong=field only %}{% endfor %}</div>
+    {% if cac_anh %}<div class="cac-anh">{% for path in cac_anh %}<img src="{{ media_url }}{{ path }}" alt="Ảnh {{ san_pham.ten_san_pham }}" width="120" height="120">{% endfor %}</div>{% endif %}
+    <h2>Biến thể màu – kích thước</h2>
+    <p class="muted">Nhập màu, kích thước rồi chọn Gợi ý SKU; bạn có thể sửa SKU. Chọn ảnh sau khi gợi ý SKU. Để trống cả dòng mới nếu chưa dùng.</p>
+    {{ bo.management_form }}{{ bo.non_form_errors }}
+    <div class="bang-cuon"><table>
+      <thead><tr><th>Màu</th><th>Kích thước</th><th>SKU</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <tbody>{% for row, bt in hang_bien_the %}<tr>
+        <td>{{ row.id }}{{ row.non_field_errors }}{{ row.mau_sac }}{{ row.mau_sac.errors }}</td>
+        <td>{{ row.kich_thuoc }}{{ row.kich_thuoc.errors }}</td><td>{{ row.sku }}{{ row.sku.errors }}</td>
+        <td>{{ row.trang_thai }}{{ row.trang_thai.errors }}</td>
+        <td>{% if bt %}{% if bt.co_the_xoa %}<button class="btn danger small" type="button" data-mo-hop-thoai="xoa-bt-{{ bt.pk }}">Xóa biến thể</button>{% else %}<span class="muted">Đã phát sinh; chỉ Ngừng bán.</span>{% endif %}
+          {% if bt.trang_thai != 'NGUNG_BAN' %}<button class="btn outline small" type="submit" form="ngung-bt-{{ bt.pk }}">Ngừng bán</button>{% endif %}{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    <div class="hanh-dong"><button class="btn outline" type="submit" name="goi_y_sku" value="1" formnovalidate>Gợi ý SKU</button><button class="btn" type="submit">Lưu sản phẩm và biến thể</button></div>
+  </form>
+  {% if san_pham %}<div class="hanh-dong hanh-dong-san-pham">
+    {% if san_pham.trang_thai != 'NGUNG_BAN' %}<form method="post" action="{% url 'm2:ngung_san_pham' san_pham.pk %}">{% csrf_token %}<button class="btn outline" type="submit">Ngừng bán sản phẩm</button></form>{% endif %}
+    {% if co_the_xoa %}<button class="btn danger" type="button" data-mo-hop-thoai="xoa-san-pham">Xóa sản phẩm</button>{% else %}<p class="muted">Đã phát sinh đơn hoặc phiếu kho: không được xóa, chỉ chuyển Ngừng bán.</p>{% endif %}
+  </div>{% endif %}
+</section>
+{% endblock %}
+{% block hop_thoai %}
+{% if san_pham %}
+  {% if co_the_xoa %}{% url 'm2:xoa_san_pham' san_pham.pk as action %}
+    {% include 'thanh_phan/xac_nhan.html' with ma_hop_thoai='xoa-san-pham' duong_dan=action tieu_de='Xóa sản phẩm' noi_dung=san_pham.ten_san_pham nhan_xac_nhan='Xóa sản phẩm' %}
+  {% endif %}
+  {% for bt in cac_bien_the %}
+    <form method="post" action="{% url 'm2:ngung_bien_the' san_pham.pk bt.pk %}" id="ngung-bt-{{ bt.pk }}">{% csrf_token %}</form>
+    {% if bt.co_the_xoa %}{% url 'm2:xoa_bien_the' san_pham.pk bt.pk as action %}
+      {% with id=bt.pk|stringformat:'s' %}{% with dialog_id='xoa-bt-'|add:id %}
+        {% include 'thanh_phan/xac_nhan.html' with ma_hop_thoai=dialog_id duong_dan=action tieu_de='Xóa biến thể' noi_dung=bt.sku nhan_xac_nhan='Xóa biến thể' %}
+      {% endwith %}{% endwith %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% endblock %}

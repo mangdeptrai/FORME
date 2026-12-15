@@ -1,0 +1,13 @@
+{% load static forme %}<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giả lập cổng thanh toán – hoàn tiền</title><link rel="stylesheet" href="{% static 'css/forme.css' %}"></head>
+<body><main class="noi-dung">
+<h1>Giả lập cổng thanh toán – hoàn tiền</h1>
+<p class="notice warn">Chọn kết quả cho lần hoàn tiền tiếp theo.</p>
+<section class="panel"><h2>Kết quả cho yêu cầu hoàn tiếp theo</h2><div class="hanh-dong">
+{% for ma, nhan in cac_che_do %}<form method="post">{% csrf_token %}<input type="hidden" name="che_do" value="{{ ma }}"><button class="btn{% if ma != che_do %} outline{% endif %}"{% if ma == che_do %} aria-pressed="true"{% endif %}>{{ nhan }}</button></form>{% endfor %}
+</div></section>
+<section class="panel"><h2>Yêu cầu hoàn không phản hồi</h2><div class="bang-cuon"><table><thead><tr><th>Mã giao dịch hoàn</th><th>Thu gốc</th><th class="so-tien">Số tiền</th><th>Phía cổng</th><th></th></tr></thead><tbody>
+{% for ma, yc in cho_xac_minh %}<tr><td>{{ ma }}</td><td>{{ yc.goc }}</td><td class="so-tien">{{ yc.so_tien|tien }}</td><td>{% if yc.da_tra %}Đã hoàn{% else %}Chưa hoàn{% endif %}</td><td>{% if not yc.da_tra %}<form method="post">{% csrf_token %}<input type="hidden" name="maGD" value="{{ ma }}"><button class="btn outline">Cổng đã hoàn</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">Không có yêu cầu nào.</td></tr>{% endfor %}</tbody></table></div></section>
+</main></body></html>

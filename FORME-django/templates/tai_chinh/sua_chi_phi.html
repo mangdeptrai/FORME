@@ -1,0 +1,9 @@
+{% extends 'trangquantri/layout.html' %}{% load forme %}{% block noi_dung %}
+<h1>Sửa chi phí #{{ chi_phi.pk }}</h1>
+<p class="muted">Người ghi: {{ chi_phi.nhan_vien.ho_ten }} · Chứng từ hiện tại: {{ chi_phi.chung_tu|default:'' }} · <a href="{% url 'm5:chi_phi' %}">Về danh sách</a></p>
+{% if sua_duoc %}<section class="panel"><h2>Sửa khoản chi nhập tay</h2>
+<form method="post" enctype="multipart/form-data" action="{% url 'm5:sua_chi_phi' chi_phi.pk %}">{% csrf_token %}{{ form.non_field_errors }}
+{% for f in form %}<div class="truong">{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endfor %}
+<button class="btn">Lưu</button></form></section>
+{% else %}<p class="notice warn">Chi phí hao hụt, hàng hỏng do hệ thống ghi; Kế toán không sửa, hủy trực tiếp.</p>{% endif %}
+{% endblock %}
