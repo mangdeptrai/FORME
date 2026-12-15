@@ -308,7 +308,8 @@ class BaoCaoTests(TestCase):
         from m7_bao_cao import xuat_file
         tham_so = {'loai_ky': 'nam', 'nam': self.hom_nay.year, 'dinhDang': 'pdf'}
         with patch.dict(settings.BANSI, {'FONT_PDF': 'Z:/khong-co/font.ttf'}), \
-                patch.object(xuat_file, 'FONT_WINDOWS', ['Z:/khong-co/arial.ttf']):
+                patch.object(xuat_file, 'FONT_WINDOWS', ['Z:/khong-co/arial.ttf']), \
+                patch.object(xuat_file, 'FONT_DI_KEM', 'Z:/khong-co/DejaVuSans.ttf'):
             r = self.client.get('/noi-bo/bao-cao/ket-qua-kinh-doanh/xuat', tham_so)
         self.assertContains(r, 'Không tìm thấy font tiếng Việt, đặt BANSI_FONT_PDF', status_code=400)
         self.assertNotEqual(r['Content-Type'], 'application/pdf')
@@ -319,6 +320,9 @@ class BaoCaoTests(TestCase):
         with patch.dict(settings.BANSI, {'FONT_PDF': __file__}):
             self.assertEqual(xuat_file.timFontPdf(), __file__)
         self.assertEqual([PureWindowsPath(f).name for f in xuat_file.FONT_WINDOWS], ['arial.ttf', 'tahoma.ttf', 'times.ttf'])
+        # Máy không có font Windows (Linux, Vercel): rơi về font đi kèm mã nguồn.
+        with patch.dict(settings.BANSI, {'FONT_PDF': ''}), patch.object(xuat_file, 'FONT_WINDOWS', ['Z:/khong-co/arial.ttf']):
+            self.assertEqual(xuat_file.timFontPdf(), xuat_file.FONT_DI_KEM)
 
     def test_pdf_nhung_font_tieng_viet(self):
         # Chữ có dấu cần font TTF nhúng trong PDF (dò BANSI_FONT_PDF, arial, tahoma, times).

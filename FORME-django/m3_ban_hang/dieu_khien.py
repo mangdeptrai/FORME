@@ -64,6 +64,19 @@ class BanHangCtrl:
         anh_mau = {
             'AO-A': 'img/san-pham/ao-thun-a.webp',
             'QUAN-K': 'img/san-pham/quan-kaki-k.webp',
+            # Ảnh minh họa cho sản phẩm của lệnh nap_san_pham_mau; QTV tải ảnh thật lên (UC25) sẽ thay thế.
+            'AO-POLO': 'img/san-pham/ao-polo.webp',
+            'AO-SOMI-OXF': 'img/san-pham/ao-so-mi-oxford.webp',
+            'AO-THUN-TIM': 'img/san-pham/ao-thun-co-tim.webp',
+            'QUAN-JEAN': 'img/san-pham/quan-jean-ong-suong.webp',
+            'QUAN-SHORT': 'img/san-pham/quan-short-kaki.webp',
+            'QUAN-JOGGER': 'img/san-pham/quan-jogger-ni.webp',
+            'AO-HOODIE': 'img/san-pham/ao-hoodie-ni.webp',
+            'KHOAC-GIO': 'img/san-pham/ao-khoac-gio.webp',
+            'KHOAC-JEAN': 'img/san-pham/ao-khoac-jean.webp',
+            'VAY-HOA': 'img/san-pham/dam-hoa-nhi.webp',
+            'VAY-CHU-A': 'img/san-pham/chan-vay-chu-a.webp',
+            'VAY-SOMI': 'img/san-pham/dam-so-mi.webp',
         }.get(sp.ma_san_pham)
         return [static(anh_mau)] if anh_mau else []
 

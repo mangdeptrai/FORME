@@ -227,3 +227,50 @@ tbody tr:hover { background:#F0F6FD; }
 .cot-bieu-do .thanh.am { background:var(--bad); }
 .cot-bieu-do .gia-tri,.cot-bieu-do .nhan-cot { font-size:.85rem; color:var(--muted); }
 @media(max-width:850px) { .luoi-dashboard { grid-template-columns:minmax(0,1fr); } }
+
+/* ===== Cải tiến giao diện (rà soát 12/2026) – chỉ trình bày, không đổi dữ liệu hay luồng. ===== */
+/* Phông dự phòng cho máy không có Segoe UI (macOS, Linux, Android). */
+body,.forme-noi-bo { font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif; }
+/* docs/08 mục 8.2: nút chính màu xanh dương, chữ trắng. Dùng --sky-dam làm nền để chữ trắng đạt
+   tương phản 4.5:1 (WCAG AA); --sky (#63A7EA) với chữ trắng chỉ đạt khoảng 2.6:1. */
+.btn { background:var(--sky-dam); border-color:var(--sky-dam); transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease; }
+.btn:hover { background:#2A66AB; border-color:#2A66AB; }
+.btn:active { transform:translateY(1px); }
+.btn:disabled,.btn[aria-disabled='true'] { background:#B8C6D9; border-color:#B8C6D9; color:white; opacity:1; transform:none; }
+.btn.outline { border-color:#9DBFE6; }
+.btn.danger:hover { color:var(--bad); }
+/* Thanh trên nền navy: nút phụ trong suốt, viền sáng (đúng ý đồ của .thanh-tren .outline). */
+.thanh-tren .btn.outline { background:transparent; color:white; border-color:#ffffff66; }
+.thanh-tren .btn.outline:hover { background:#ffffff1f; border-color:white; }
+/* Menu tài khoản: bỏ tam giác mặc định, thêm mũi tên rõ ràng, vùng bấm đủ lớn. */
+.menu-tai-khoan summary { display:flex; align-items:center; gap:8px; min-height:40px; padding:6px 12px; border-radius:8px; list-style:none; white-space:nowrap; }
+.menu-tai-khoan summary::-webkit-details-marker { display:none; }
+.menu-tai-khoan summary::after { content:''; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translateY(-2px); opacity:.8; }
+.forme-noi-bo .menu-tai-khoan summary::after { display:none; }
+.menu-tai-khoan[open] summary::after { transform:rotate(-135deg) translateY(-2px); }
+.thanh-tren-khach .menu-tai-khoan summary:hover { background:#ffffff1a; }
+/* Bảng rộng không làm tràn cả trang trên điện thoại. */
+.panel { overflow-x:auto; }
+/* Nhãn .sr-only (position:absolute) trong bảng cuộn phải nằm trong khung cuộn, nếu không sẽ kéo rộng cả trang. */
+.bang-cuon,.panel { position:relative; }
+.noi-dung-khach { min-width:0; }
+.muc-khach { min-height:40px; justify-content:center; }
+.muc-khach:hover { background:#ffffff14; }
+.the-san-pham { transition:box-shadow .15s ease,transform .15s ease; }
+.the-san-pham:hover { box-shadow:0 8px 24px #0C1B4814; }
+.tam-tinh strong { font-variant-numeric:tabular-nums; }
+@media (max-width:560px) {
+  .cong-khach-hang { --cao-thanh-tren:156px; }
+  .thanh-tren-khach { padding:10px 14px; gap:6px 12px; }
+  .thanh-tren-khach .brand b { font-size:20px; }
+  .thanh-tren-khach .logo-mark { width:34px; height:34px; }
+  .thanh-tren-khach .tai-khoan { gap:8px; }
+  .thanh-tren-khach .tai-khoan .btn { min-height:36px; padding:6px 10px; font-size:12px; }
+  .thanh-tren-khach .menu-tai-khoan summary { padding:6px 4px; font-size:12px; max-width:42vw; overflow:hidden; text-overflow:ellipsis; display:block; }
+  .thanh-tren-khach .menu-tai-khoan summary::after { display:none; }
+  .thanh-tren-khach nav { scrollbar-width:none; }
+  .menu-khach { gap:4px; }
+  .muc-khach { padding:6px 10px; font-size:13px; }
+  .noi-dung-khach { padding-left:14px; padding-right:14px; }
+}
+@media (prefers-reduced-motion:reduce) { .btn,.the-san-pham { transition:none; } .btn:active { transform:none; } }

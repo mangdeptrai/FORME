@@ -69,11 +69,14 @@ def taoExcel(bao_cao):
 
 
 FONT_WINDOWS = [r'C:\Windows\Fonts\arial.ttf', r'C:\Windows\Fonts\tahoma.ttf', r'C:\Windows\Fonts\times.ttf']
+# Linux/Vercel không có font Windows: dùng DejaVu Sans đi kèm mã nguồn (giấy phép tự do, đủ dấu tiếng Việt).
+FONT_DI_KEM = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'DejaVuSans.ttf')
 
 
 def timFontPdf():
-    # Thứ tự dò font TTF có dấu tiếng Việt: BANSI_FONT_PDF -> arial -> tahoma -> times (không tải font từ mạng).
-    for duong_dan in [settings.BANSI.get('FONT_PDF')] + FONT_WINDOWS:
+    # Thứ tự dò font TTF có dấu tiếng Việt: BANSI_FONT_PDF -> arial -> tahoma -> times -> font đi kèm
+    # (không tải font từ mạng).
+    for duong_dan in [settings.BANSI.get('FONT_PDF')] + FONT_WINDOWS + [FONT_DI_KEM]:
         if duong_dan and os.path.exists(duong_dan):
             return duong_dan
     return None

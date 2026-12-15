@@ -75,6 +75,8 @@ class FormGioHang(VaiTroYeuCau, View):
             for row in group['cac_dong']:
                 row['form'] = form if row['id']==dong_id else DuLieuSuaGio(initial={'dong_id':row['id'],'so_luong':row['so_luong']})
                 row['form'].auto_id = f"id_dong-{row['id']}_%s"
+        # Chỉ trình bày: khóa nút Đặt hàng khi còn nhóm chưa tính được giá; máy chủ vẫn kiểm lại ở UC07.
+        data['gio_hop_le'] = bool(data['cac_nhom']) and all(g.get('thanh_tien') is not None for g in data['cac_nhom'])
         data.update(man_hinh='Giỏ hàng và đặt hàng',loi_chung=form.non_field_errors() if form is not None else None)
         return render(request,'congkhachhang/kh04_gio_hang.html',data)
 
