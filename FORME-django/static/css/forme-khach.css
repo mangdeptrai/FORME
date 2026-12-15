@@ -331,3 +331,30 @@ body.cong-khach-hang { display:flex; flex-direction:column; min-height:100vh; mi
   .kh-the-danh-muc img,.kh-the-danh-muc .kh-icon,.kh-xem-nhanh { transition:none; }
   .kh-the-danh-muc:hover img { transform:none; }
 }
+
+/* ======================= Lượt 3: rà theo ui-ux-pro-max (WCAG 2.2 AA) ======================= */
+/* Tương phản: #367DCB với chữ trắng chỉ 4.24:1 (< 4.5). Giữ sắc xanh dương của docs/08, đậm hơn một nấc
+   trong cổng khách: #2D6CB5 đạt 5.35:1. Chữ phụ #6B7C99 (4.23:1) -> #5E6B82 (5.38:1); xanh lá nhãn trạng thái
+   #1E8E5A trên nền nhạt (3.66:1) -> #17734A (5.17:1). */
+.cong-khach-hang,.kh-dang-nhap { --sky-dam:#2D6CB5; --muted:#5E6B82; --ok:#17734A; }
+.cong-khach-hang .btn:not(.outline):not(.danger):hover,.kh-dang-nhap .btn:hover { background:#24599A; border-color:#24599A; }
+.kh-hero { background-color:var(--navy); }
+
+/* Vùng bấm tối thiểu 24×24 px (WCAG 2.5.8) cho liên kết đứng riêng trong bảng, đường dẫn, chân trang. */
+.cong-khach-hang td a:not(.btn),.cong-khach-hang tbody th a,.kh-duong-dan a,.kh-chan-trang a,.kh-dang-nhap .dang-ky a { display:inline-block; padding:4px 0; }
+
+@media (max-width:640px) {
+  /* Không cắt nội dung: dải thông báo xuống dòng, nút danh mục xuống hàng, menu 4 mục vừa một hàng. */
+  .kh-thong-bao-dau p { flex-wrap:wrap; justify-content:center; overflow:visible; gap:2px 20px; padding:6px 12px; }
+  .kh-thong-bao-dau span { gap:20px; }
+  .kh-thong-bao-dau span + span::before { margin-left:-12px; margin-right:-12px; }
+  .kh-danh-muc { flex-wrap:wrap; overflow:visible; }
+  .kh-danh-muc a { min-height:40px; padding:8px 14px; }
+  .kh-menu { overflow:visible; padding:0 4px; }
+  .cong-khach-hang .menu-khach { justify-content:space-between; gap:0; }
+  .cong-khach-hang .muc-khach { padding:10px 7px; font-size:13px; }
+  .cong-khach-hang .muc-khach::after { left:7px; right:7px; }
+  /* Chữ tối thiểu 12 px. */
+  .bo-loc-khach label,.cong-khach-hang .the-san-pham .kh-moq,.kh-khung-anh .nhan,.cong-khach-hang .luoi-bien-the td .nhan { font-size:12px; }
+}
+.cong-khach-hang .luoi-bien-the td .nhan { font-size:12px; }
