@@ -2,26 +2,45 @@
 <!doctype html>
 <html lang="vi">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Đăng nhập – FORME</title><link rel="stylesheet" href="{% static 'css/forme.css' %}"></head>
-<body class="page-dang-nhap">
-<main class="panel dang-nhap">
-  <h1>Đăng nhập hệ thống</h1>
-  <p class="phu-de">Website quản lý bán sỉ quần áo</p>
-  {% include 'thanh_phan/thong_bao.html' %}
-  <form method="post" action="{% url 'dang_nhap' %}">
-    {% csrf_token %}
-    <div class="truong">
-      <label for="{{ du_lieu.ten_dang_nhap.id_for_label }}">{{ du_lieu.ten_dang_nhap.label }}</label>
-      {{ du_lieu.ten_dang_nhap }}
-      {{ du_lieu.ten_dang_nhap.errors }}
+<title>Đăng nhập – FORME</title>
+<link rel="stylesheet" href="{% static 'css/font-be-vietnam-pro.css' %}">
+<link rel="stylesheet" href="{% static 'css/forme.css' %}">
+<link rel="stylesheet" href="{% static 'css/forme-khach.css' %}"></head>
+<body class="page-dang-nhap kh-dang-nhap">
+<div class="kh-dang-nhap-khung">
+  <aside class="kh-dang-nhap-thuong-hieu" aria-hidden="true">
+    <div class="brand"><img class="logo-mark" src="{% static 'img/logo-shirt.svg' %}" alt="" width="48" height="48"><b>FORME</b></div>
+    <div>
+      <p class="kh-eyebrow">Bán sỉ tận xưởng</p>
+      <p class="kh-khau-hieu">Quần áo sỉ do chính xưởng FORME sản xuất.</p>
+      <ul>
+        <li>Giá theo bậc số lượng, MOQ cộng gộp màu và size</li>
+        <li>Theo dõi đơn hàng, giao hàng và công nợ trực tuyến</li>
+        <li>Chiết khấu theo hạng khách hàng</li>
+      </ul>
     </div>
-    <div class="truong">
-      <label for="{{ du_lieu.mat_khau.id_for_label }}">{{ du_lieu.mat_khau.label }}</label>
-      {{ du_lieu.mat_khau }}
-      {{ du_lieu.mat_khau.errors }}
-    </div>
-    {% for loi in du_lieu.non_field_errors %}<div class="notice bad" role="alert">{{ loi }}</div>{% endfor %}
-    <button class="btn" type="submit">Đăng nhập</button>
-  </form>
-  <p class="dang-ky">Chưa có tài khoản? <a href="{% url 'dang_ky' %}">Đăng ký khách sỉ</a></p>
-</main></body></html>
+    <img class="kh-dang-nhap-anh" src="{% static 'img/san-pham/ao-khoac-jean.webp' %}" alt="" width="690" height="600">
+  </aside>
+  <main class="panel dang-nhap">
+    <h1>Đăng nhập hệ thống</h1>
+    <p class="phu-de">Website quản lý bán sỉ quần áo</p>
+    {% include 'thanh_phan/thong_bao.html' %}
+    <form method="post" action="{% url 'dang_nhap' %}">
+      {% csrf_token %}
+      <div class="truong">
+        <label for="{{ du_lieu.ten_dang_nhap.id_for_label }}">{{ du_lieu.ten_dang_nhap.label }}</label>
+        {{ du_lieu.ten_dang_nhap }}
+        {{ du_lieu.ten_dang_nhap.errors }}
+      </div>
+      <div class="truong">
+        <label for="{{ du_lieu.mat_khau.id_for_label }}">{{ du_lieu.mat_khau.label }}</label>
+        {{ du_lieu.mat_khau }}
+        {{ du_lieu.mat_khau.errors }}
+      </div>
+      {% for loi in du_lieu.non_field_errors %}<div class="notice bad" role="alert">{{ loi }}</div>{% endfor %}
+      <button class="btn" type="submit">Đăng nhập</button>
+    </form>
+    <p class="dang-ky">Chưa có tài khoản? <a href="{% url 'dang_ky' %}">Đăng ký khách sỉ</a></p>
+  </main>
+</div>
+</body></html>

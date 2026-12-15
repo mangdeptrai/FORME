@@ -1,6 +1,47 @@
 {% extends 'congkhachhang/layout.html' %}{% load forme %}
-{% block noi_dung %}<div class="danh-sach-khach"><aside class="panel bo-loc-khach"><h2>Danh mục và bộ lọc</h2><form method="get" action="{% url 'm3:san_pham' %}">{{ form.non_field_errors }}{% for field in form.visible_fields %}<div class="truong">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<button class="btn" type="submit">Áp dụng</button><a class="btn outline" href="{% url 'm3:san_pham' %}">Bỏ bộ lọc</a></form></aside>
-<section><h1>Danh sách sản phẩm</h1><p class="muted">Giá hiển thị là bậc giá thấp nhất; chiết khấu hạng được áp dụng khi đặt hàng.</p><div class="luoi-san-pham">
-{% for sp in trang %}<article class="card the-san-pham"><a href="{% url 'm3:chi_tiet_san_pham' sp.id %}">{% if sp.anh %}<img class="anh-san-pham" src="{{ sp.anh }}" alt="{{ sp.ten }}">{% else %}<div class="anh-san-pham anh-trong" role="img" aria-label="Chưa có ảnh {{ sp.ten }}">Ảnh sản phẩm</div>{% endif %}<h2>{{ sp.ten }}</h2></a><p>MOQ {{ sp.moq }} chiếc / sản phẩm</p><p>Từ <b>{{ sp.gia|tien }}</b></p><span class="nhan {{ sp.mau }}">{{ sp.nhan }}</span></article>
-{% empty %}<div class="notice info">Không có sản phẩm phù hợp. Hãy bỏ bớt bộ lọc để tìm lại.</div>{% endfor %}</div>
-{% if trang.paginator.num_pages > 1 %}<nav class="phan-trang" aria-label="Phân trang">{% if trang.has_previous %}<a href="?{{ tham_so_trang }}&trang={{ trang.previous_page_number }}">Trang trước</a>{% endif %}<span>Trang {{ trang.number }} / {{ trang.paginator.num_pages }}</span>{% if trang.has_next %}<a href="?{{ tham_so_trang }}&trang={{ trang.next_page_number }}">Trang sau</a>{% endif %}</nav>{% endif %}</section></div>{% endblock %}
+{% block noi_dung %}
+<section class="kh-gioi-thieu" aria-labelledby="tieu-de-danh-sach">
+  <p class="kh-eyebrow">Bán sỉ tận xưởng</p>
+  <h1 id="tieu-de-danh-sach">Danh sách sản phẩm</h1>
+  <p class="muted">Giá hiển thị là bậc giá thấp nhất; chiết khấu hạng được áp dụng khi đặt hàng.</p>
+  <ul class="kh-diem-ban-si">
+    <li>MOQ cộng gộp các màu, size</li>
+    <li>Giá giảm theo bậc số lượng</li>
+    <li>Chiết khấu hạng {{ ten_hang }} khi đặt hàng</li>
+  </ul>
+</section>
+{# Lối tắt danh mục: chỉ là liên kết GET tới bộ lọc danh_muc sẵn có của UC04. #}
+<nav class="kh-danh-muc" aria-label="Danh mục sản phẩm">
+  {% for gia_tri, nhan in form.fields.danh_muc.choices %}
+  <a href="?danh_muc={{ gia_tri }}"{% if form.danh_muc.value|default:'' == gia_tri %} class="dang-chon" aria-current="page"{% endif %}>{{ nhan }}</a>
+  {% endfor %}
+</nav>
+<div class="danh-sach-khach">
+  <aside class="bo-loc-khach" aria-labelledby="tieu-de-bo-loc">
+    <h2 id="tieu-de-bo-loc">Danh mục và bộ lọc</h2>
+    <form method="get" action="{% url 'm3:san_pham' %}">{{ form.non_field_errors }}
+      {% for field in form.visible_fields %}<div class="truong">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      <div class="kh-nut-loc"><button class="btn" type="submit">Áp dụng</button><a class="btn outline" href="{% url 'm3:san_pham' %}">Bỏ bộ lọc</a></div>
+    </form>
+  </aside>
+  <section aria-label="Kết quả">
+    {% if trang %}<p class="kh-so-ket-qua">{{ trang.paginator.count }} sản phẩm</p>{% endif %}
+    <div class="luoi-san-pham">
+    {% for sp in trang %}
+      <article class="the-san-pham">
+        <a class="kh-the-lien-ket" href="{% url 'm3:chi_tiet_san_pham' sp.id %}">
+          <div class="kh-khung-anh">
+            {% if sp.anh %}<img class="anh-san-pham" src="{{ sp.anh }}" alt="{{ sp.ten }}" loading="lazy" width="690" height="600">{% else %}<div class="anh-san-pham anh-trong" role="img" aria-label="Chưa có ảnh {{ sp.ten }}">Ảnh sản phẩm</div>{% endif %}
+            <span class="nhan {{ sp.mau }}">{{ sp.nhan }}</span>
+          </div>
+          <h2>{{ sp.ten }}</h2>
+        </a>
+        <p class="kh-gia">Từ <b>{{ sp.gia|tien }}</b></p>
+        <p class="kh-moq">MOQ {{ sp.moq }} chiếc / sản phẩm</p>
+      </article>
+    {% empty %}<div class="notice info">Không có sản phẩm phù hợp. Hãy bỏ bớt bộ lọc để tìm lại.</div>{% endfor %}
+    </div>
+    {% if trang.paginator.num_pages > 1 %}<nav class="phan-trang" aria-label="Phân trang">{% if trang.has_previous %}<a class="btn outline" href="?{{ tham_so_trang }}&trang={{ trang.previous_page_number }}">Trang trước</a>{% endif %}<span>Trang {{ trang.number }} / {{ trang.paginator.num_pages }}</span>{% if trang.has_next %}<a class="btn outline" href="?{{ tham_so_trang }}&trang={{ trang.next_page_number }}">Trang sau</a>{% endif %}</nav>{% endif %}
+  </section>
+</div>
+{% endblock %}

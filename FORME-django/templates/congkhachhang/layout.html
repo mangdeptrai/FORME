@@ -4,29 +4,46 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block tieu_de %}{{ man_hinh }}{% endblock %} – FORME</title>
+  <link rel="preload" href="{% static 'fonts/be-vietnam-pro-400-vietnamese.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/font-be-vietnam-pro.css' %}">
   <link rel="stylesheet" href="{% static 'css/forme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forme-khach.css' %}">
   <script src="{% static 'js/forme.js' %}" defer></script>
 </head>
 <body class="cong-khach-hang">
 <a class="bo-qua" href="#noi-dung">Đến nội dung chính</a>
 <header class="thanh-tren thanh-tren-khach">
-  <a class="brand" href="{% url 'trang_chu' %}" aria-label="FORME – trang chủ">
-    <img class="logo-mark" src="{% static 'img/logo-shirt.svg' %}" alt="" width="44" height="44"><b>FORME</b>
-  </a>
-  <nav aria-label="Menu khách hàng"><ul class="menu-khach">
+  <div class="kh-hang-tren">
+    <a class="brand" href="{% url 'trang_chu' %}" aria-label="FORME – trang chủ">
+      <img class="logo-mark" src="{% static 'img/logo-shirt.svg' %}" alt="" width="44" height="44"><b>FORME</b>
+    </a>
+    {# UC04: ô tìm nhanh gửi đúng tham số tu_khoa của bộ lọc Danh sách sản phẩm; không phải chức năng mới. #}
+    <form class="kh-tim" role="search" method="get" action="{% url 'm3:san_pham' %}">
+      <label class="sr-only" for="kh-tu-khoa">Tìm sản phẩm</label>
+      <svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="kh-tu-khoa" type="search" name="tu_khoa" maxlength="150" value="{{ request.GET.tu_khoa|default:'' }}" placeholder="Tìm theo tên hoặc mã sản phẩm…">
+      <button class="btn" type="submit">Tìm</button>
+    </form>
+    <div class="tai-khoan">
+      <a class="kh-hanh-dong" href="{% url 'thong_bao_nghiep_vu' %}"><svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Thông báo</span></a>
+      <details class="menu-tai-khoan"><summary><svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="kh-ten-khach">{{ ten_cua_hang }} · Hạng {{ ten_hang }}</span></summary><div><button type="button" data-mo-hop-thoai="doi-mat-khau">Đổi mật khẩu</button></div></details>
+      <form method="post" action="{% url 'dang_xuat' %}">{% csrf_token %}<button class="kh-hanh-dong" type="submit"><svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Đăng xuất</span></button></form>
+    </div>
+  </div>
+  <nav class="kh-menu" aria-label="Menu khách hàng"><ul class="menu-khach">
     {% for muc in menu_khach %}<li>
       {% if muc.url %}<a class="muc-khach{% if muc.dang_chon %} active{% endif %}" href="{{ muc.url }}" data-menu-khach="{{ muc.ma }}"{% if muc.dang_chon %} aria-current="page"{% endif %}>{{ muc.ten }}</a>
       {% else %}<span class="muc-khach chua-co{% if muc.dang_chon %} active{% endif %}" aria-disabled="true" data-menu-khach="{{ muc.ma }}"{% if muc.dang_chon %} aria-current="page"{% endif %}><span>{{ muc.ten }}</span></span>{% endif %}
     </li>{% endfor %}
   </ul></nav>
-  <div class="tai-khoan"><a class="btn outline" href="{% url 'thong_bao_nghiep_vu' %}">Thông báo</a><details class="menu-tai-khoan"><summary>{{ ten_cua_hang }} · Hạng {{ ten_hang }}</summary><div><button type="button" data-mo-hop-thoai="doi-mat-khau">Đổi mật khẩu</button></div></details>
-    <form method="post" action="{% url 'dang_xuat' %}">{% csrf_token %}<button class="btn outline" type="submit">Đăng xuất</button></form>
-  </div>
 </header>
 <main id="noi-dung" class="noi-dung noi-dung-khach" tabindex="-1">
   {% include 'thanh_phan/thong_bao.html' %}
   {% block noi_dung %}{% endblock %}
 </main>
+<footer class="kh-chan-trang">
+  <div><b>FORME</b><span>Bán sỉ quần áo do doanh nghiệp tự sản xuất · Giá theo bậc số lượng · MOQ cộng gộp màu, size</span></div>
+</footer>
 {% block hop_thoai %}{% endblock %}
 {% include 'tai_khoan/hop_thoai_doi_mat_khau.html' %}
 </body></html>
