@@ -72,7 +72,7 @@ thiếu biến thì lệnh dừng trước khi ghi, không dùng mật khẩu d�
 python manage.py nap_san_pham_mau
 ```
 
-Lệnh thêm 2 danh mục mới (Áo khoác, Váy đầm) và 12 sản phẩm (87 SKU), mỗi sản phẩm có bảng giá
+Lệnh thêm 2 danh mục mới (Áo khoác, Váy đầm) và 32 sản phẩm (219 SKU), mỗi sản phẩm có bảng giá
 sỉ nhiều bậc và tồn kho từ một phiếu nhập thành phẩm. Dữ liệu được ghi qua đúng các lớp điều khiển
 của UC25, UC26, UC15 bằng tài khoản Quản trị viên và NV kho, nên đi qua đủ các bước kiểm tra như khi
 thao tác trên màn hình. Lệnh không tạo đơn hàng hay công nợ, và chạy lại thì bỏ qua sản phẩm đã có.
