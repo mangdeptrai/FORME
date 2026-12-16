@@ -72,3 +72,17 @@ def rut_gon(gia_tri):
     if abs(so) >= Decimal('1000000000'):
         return format(so / Decimal('1000000000'), ',.2f').replace(',', ' ').replace('.', ',').replace(' ', '.') + ' tỷ'
     return format(so / Decimal('1000000'), ',.1f').replace(',', ' ').replace('.', ',').replace(' ', '.') + ' tr'
+
+
+# Ảnh minh họa cho ô danh mục ở trang Danh sách sản phẩm (chỉ trình bày, theo tên danh mục).
+ANH_DANH_MUC = {
+    'Áo': 'img/san-pham/ao-polo.webp',
+    'Quần': 'img/san-pham/quan-jean-ong-suong.webp',
+    'Áo khoác': 'img/san-pham/ao-khoac-gio.webp',
+    'Váy đầm': 'img/san-pham/dam-hoa-nhi.webp',
+}
+
+
+@register.filter
+def anh_danh_muc(ten):
+    return ANH_DANH_MUC.get(str(ten).strip(), '')
