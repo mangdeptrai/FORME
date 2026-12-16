@@ -2,7 +2,7 @@
 {% block noi_dung %}
 <nav class="kh-duong-dan" aria-label="Đường dẫn"><a href="{% url 'm3:san_pham' %}">Danh sách sản phẩm</a><span aria-hidden="true">/</span><span>{{ san_pham.danh_muc }}</span><span aria-hidden="true">/</span><span aria-current="page">{{ san_pham.ten }}</span></nav>
 <div class="chi-tiet-khach">
-  <section class="anh-chi-tiet" aria-label="Ảnh sản phẩm">{% for anh in cac_anh %}<img class="anh-san-pham" src="{{ anh }}" alt="{{ san_pham.ten }}" width="690" height="600">{% empty %}<div class="anh-san-pham anh-trong" role="img" aria-label="Chưa có ảnh {{ san_pham.ten }}">Ảnh sản phẩm</div>{% endfor %}</section>
+  <section class="anh-chi-tiet" aria-label="Ảnh sản phẩm">{% for anh in cac_anh %}<img class="anh-san-pham" src="{{ anh }}" alt="{{ san_pham.ten }}" width="800" height="1000">{% empty %}<div class="anh-san-pham anh-trong" role="img" aria-label="Chưa có ảnh {{ san_pham.ten }}">Ảnh sản phẩm</div>{% endfor %}</section>
   <section class="kh-thong-tin">
     <p class="kh-eyebrow">{{ san_pham.danh_muc }}</p>
     <h1>{{ san_pham.ten }}</h1>

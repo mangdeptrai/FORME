@@ -10,9 +10,9 @@
     <div class="kh-hero-nut"><a class="btn kh-nut-lon" href="#san-pham">Xem sản phẩm</a><a class="btn outline kh-nut-sang" href="{% url 'm3:gio_hang' %}">Mở giỏ hàng</a></div>
   </div>
   <div class="kh-hero-anh" aria-hidden="true">
-    <img src="{% static 'img/san-pham/ao-khoac-jean.webp' %}" alt="" width="690" height="600">
-    <img src="{% static 'img/san-pham/dam-hoa-nhi.webp' %}" alt="" width="690" height="600">
-    <img src="{% static 'img/san-pham/ao-hoodie-ni.webp' %}" alt="" width="690" height="600">
+    <img src="{% static 'img/san-pham/ao-khoac-jean.webp' %}" alt="" width="800" height="1000">
+    <img src="{% static 'img/san-pham/dam-hoa-nhi.webp' %}" alt="" width="800" height="1000">
+    <img src="{% static 'img/san-pham/ao-hoodie-ni.webp' %}" alt="" width="800" height="1000">
   </div>
 </section>
 <ul class="kh-cam-ket" aria-label="Chính sách bán sỉ">
@@ -26,7 +26,7 @@
   <div class="kh-luoi-danh-muc">
   {% for gia_tri, nhan in form.fields.danh_muc.choices %}{% if gia_tri %}{% with anh=nhan|anh_danh_muc %}
     <a class="kh-the-danh-muc" href="?danh_muc={{ gia_tri }}#san-pham">
-      {% if anh %}<img src="{% static anh %}" alt="" loading="lazy" width="690" height="600">{% endif %}
+      {% if anh %}<img src="{% static anh %}" alt="" loading="lazy" width="800" height="1000">{% endif %}
       <span>{{ nhan }}<svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
     </a>
   {% endwith %}{% endif %}{% endfor %}
@@ -61,7 +61,7 @@
       <article class="the-san-pham">
         <a class="kh-the-lien-ket" href="{% url 'm3:chi_tiet_san_pham' sp.id %}">
           <div class="kh-khung-anh">
-            {% if sp.anh %}<img class="anh-san-pham" src="{{ sp.anh }}" alt="{{ sp.ten }}" loading="lazy" width="690" height="600">{% else %}<div class="anh-san-pham anh-trong" role="img" aria-label="Chưa có ảnh {{ sp.ten }}">Ảnh sản phẩm</div>{% endif %}
+            {% if sp.anh %}<img class="anh-san-pham" src="{{ sp.anh }}" alt="{{ sp.ten }}" loading="lazy" width="800" height="1000">{% else %}<div class="anh-san-pham anh-trong" role="img" aria-label="Chưa có ảnh {{ sp.ten }}">Ảnh sản phẩm</div>{% endif %}
             <span class="nhan {{ sp.mau }}">{{ sp.nhan }}</span>
             <span class="kh-xem-nhanh" aria-hidden="true">Chọn màu, size &amp; mua</span>
           </div>
