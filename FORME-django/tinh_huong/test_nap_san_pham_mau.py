@@ -28,9 +28,10 @@ class NapSanPhamMauTests(TestCase):
             return cur.fetchall()
 
     def test_tao_du_san_pham_bien_the_bang_gia(self):
-        self.assertIn('Sản phẩm mới: 12', self.out.getvalue())
-        # SQL viết tay: 14 sản phẩm (2 của bộ RPN3 + 12 mới), 4 danh mục, số SKU = màu × size từng sản phẩm.
-        self.assertEqual(self.sql('SELECT count(*) FROM san_pham')[0][0], 14)
+        self.assertIn(f'Sản phẩm mới: {len(SAN_PHAM)}', self.out.getvalue())
+        # SQL viết tay: 2 sản phẩm của bộ RPN3 + toàn bộ sản phẩm mới, 4 danh mục, số SKU = màu × size từng sản phẩm.
+        self.assertEqual(self.sql('SELECT count(*) FROM san_pham')[0][0], 2 + len(SAN_PHAM))
+        self.assertEqual(len(SAN_PHAM), 32)
         self.assertEqual(self.sql('SELECT count(*) FROM danh_muc')[0][0], 4)
         so_sku = sum(len(r[4]) * len(r[5]) for r in SAN_PHAM)
         self.assertEqual(self.sql("SELECT count(*) FROM bien_the WHERE sku NOT LIKE 'AO-A-%%' AND sku <> 'QUAN-K-BE-30'")[0][0],
